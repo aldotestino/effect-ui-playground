@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Counter",
+    "slug": "effect-ui-counter",
+    "scheme": "effect-ui-counter",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "dev.effectui.counter"
+    },
+    "android": {
+      "package": "dev.effectui.counter"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@app/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsrs --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@app/domain": "workspace:*",
+    "@effect/ui": "catalog:",
+    "@effect/ui-kit": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/ui-devtools": "catalog:",
+    "@tailwindcss/vite": "^4.3.5",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "effect-ui-test",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @app/web dev",
+    "tui": "pnpm --filter @app/tui start",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "effect-tsgo --tsrs-lint oxlint",
+    "lint:fix": "effect-tsgo --tsrs-lint oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "prepare": "effect-tsgo patch --typescript=false --oxlint --tsrs"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "^0.74.1",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "tsrs": "7.1.0-beta.tsrs5"
+  }
+}

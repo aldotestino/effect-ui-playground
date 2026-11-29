@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "references": {
+    "effect": {
+      "repository": "https://github.com/Effect-TS/effect",
+      "description": "Use this whenever there's any questions about Effect or you need to know how to do something in Effect.",
+    },
+    "effect-ui": {
+      "repository": "https://github.com/Effect-TS/ui",
+      "description": "Use this whenever there's any questions about Effect UI or you need to know how to do something in Effect UI.",
+    },
+  },
+  "mcp": {
+    "servers": {
+      // Started by `pnpm dev` (DevToolsVite plugin). Loopback only, no auth.
+      "effect-ui": {
+        "type": "remote",
+        "url": "http://127.0.0.1:4774/mcp",
+        "oauth": false,
+      },
+    },
+  },
+}

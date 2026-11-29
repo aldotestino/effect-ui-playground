@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/@effect/tsgo/schema.json",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No DOM: the domain must not depend on a host.
+    "lib": ["ES2023"]
+  },
+  "include": ["src"]
+}

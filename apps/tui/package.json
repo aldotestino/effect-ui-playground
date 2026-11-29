@@ -1,0 +1,21 @@
+{
+  "name": "@app/tui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-ffi src/main.ts",
+    "start:bun": "bun src/main.ts",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@app/domain": "workspace:*",
+    "@effect/platform-node": "catalog:",
+    "@effect/ui": "catalog:",
+    "@effect/ui-devtools": "catalog:",
+    "@effect/ui-kit": "catalog:",
+    "@effect/ui-opentui": "catalog:",
+    "@opentui/core": "catalog:",
+    "effect": "catalog:"
+  }
+}
