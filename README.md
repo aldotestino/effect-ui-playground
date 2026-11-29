@@ -23,6 +23,7 @@ Native.component(CounterSpec).make({ init, update, view }); // apps/native
 | --------------------------------- | -------------------------------------------------------------------------- |
 | `pnpm web`                        | Web app, plus the DevTools server and its MCP endpoint on `127.0.0.1:4774` |
 | `pnpm devtools`                   | Only the DevTools server, for the terminal and native apps                 |
+| `pnpm update:ui`                  | Fetches the latest `main` snapshot of every `@effect/ui*` package          |
 | `pnpm tui`                        | Terminal app (Node 26.4+ with `--experimental-ffi`; or `start:bun`)        |
 | `pnpm ios`                        | Builds the iOS dev client, installs it on a simulator and starts Metro     |
 | `pnpm test`                       | Story tests for the shared logic                                           |
@@ -32,4 +33,4 @@ Every app sends its message log to the same DevTools server, so an agent connect
 
 The workbench is at `/__workbench/` while `pnpm web` runs, with one page per case in `apps/web/src/*.cases.ts`.
 
-The `@effect/ui*` packages are pkg.pr.new snapshots pinned to one commit in `pnpm-workspace.yaml`; change the SHA there to upgrade them together.
+The `@effect/ui*` packages are pkg.pr.new snapshots of `main`, listed once in `pnpm-workspace.yaml`. `pnpm i` reuses the versions in the lockfile; `pnpm update:ui` fetches the latest `main` for all of them together.

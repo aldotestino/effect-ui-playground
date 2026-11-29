@@ -3,13 +3,14 @@ packages:
   - packages/*
 
 # One version of each shared dependency, used as `catalog:` in every package.
-# The @effect/ui* snapshots must all come from the same commit.
+# The @effect/ui* snapshots follow main. `pnpm i` reuses the tarballs in the
+# lockfile; run `pnpm update:ui` to fetch the latest main for all of them at once.
 catalog:
-  "@effect/ui": https://pkg.pr.new/Effect-TS/ui/@effect/ui@b1eb40b
-  "@effect/ui-kit": https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@b1eb40b
-  "@effect/ui-devtools": https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@b1eb40b
-  "@effect/ui-opentui": https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@b1eb40b
-  "@effect/ui-native": https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@b1eb40b
+  "@effect/ui": https://pkg.pr.new/Effect-TS/ui/@effect/ui@main
+  "@effect/ui-kit": https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main
+  "@effect/ui-devtools": https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main
+  "@effect/ui-opentui": https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main
+  "@effect/ui-native": https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main
   "@opentui/core": ^0.9.9
   "@effect/platform-node": ^4.1.7
   "@effect/vitest": ^4.1.7
