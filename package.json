@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter @app/web dev",
+    "web": "pnpm --filter @app/web dev",
     "tui": "pnpm --filter @app/tui start",
+    "ios": "pnpm --filter @app/native ios",
+    "devtools": "pnpm --filter @app/web exec effect-ui-devtools",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

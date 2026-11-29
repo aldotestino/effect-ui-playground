@@ -21,14 +21,15 @@ Native.component(CounterSpec).make({ init, update, view }); // apps/native
 
 | Command                           | Does                                                                       |
 | --------------------------------- | -------------------------------------------------------------------------- |
-| `pnpm dev`                        | Web app, plus the DevTools server and its MCP endpoint on `127.0.0.1:4774` |
+| `pnpm web`                        | Web app, plus the DevTools server and its MCP endpoint on `127.0.0.1:4774` |
+| `pnpm devtools`                   | Only the DevTools server, for the terminal and native apps                 |
 | `pnpm tui`                        | Terminal app (Node 26.4+ with `--experimental-ffi`; or `start:bun`)        |
-| `pnpm --filter @app/native ios`   | Builds the iOS dev client, installs it on a simulator and starts Metro     |
+| `pnpm ios`                        | Builds the iOS dev client, installs it on a simulator and starts Metro     |
 | `pnpm test`                       | Story tests for the shared logic                                           |
 | `pnpm typecheck` / `lint` / `fmt` | tsrs, oxlint with the Effect rules, oxfmt                                  |
 
 Every app sends its message log to the same DevTools server, so an agent connected to `http://127.0.0.1:4774/mcp` sees the web, terminal and native sessions. Only browser sessions accept `dispatch`.
 
-The workbench is at `/__workbench/` while `pnpm dev` runs, with one page per case in `apps/web/src/*.cases.ts`.
+The workbench is at `/__workbench/` while `pnpm web` runs, with one page per case in `apps/web/src/*.cases.ts`.
 
 The `@effect/ui*` packages are pkg.pr.new snapshots pinned to one commit in `pnpm-workspace.yaml`; change the SHA there to upgrade them together.

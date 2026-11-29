@@ -65,9 +65,6 @@ importers:
       '@effect/ui':
         specifier: 'catalog:'
         version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@b1eb40b(effect@4.1.7)
-      '@effect/ui-devtools':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@b1eb40b(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@b1eb40b(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@b1eb40b(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@b1eb40b(effect@4.1.7))(effect@4.1.7)
       '@effect/ui-kit':
         specifier: 'catalog:'
         version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@b1eb40b(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@b1eb40b(effect@4.1.7))(effect@4.1.7)
