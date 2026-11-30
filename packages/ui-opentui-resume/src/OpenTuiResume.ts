@@ -22,9 +22,11 @@
  * command is the same short one whatever the state holds, and a terminal's
  * trust rule can name it: `<self> --resume <uuid>`.
  *
- * The record lasts while some component returns a `report`. When the last one
- * goes away and nothing replaces it, the record is cleared, so a Model that
- * stops asking (a session that ended, a quit in progress) is not resumed.
+ * The record lasts while some component returns a `report`. When the last
+ * `report` of a name goes away and nothing replaces it, that name's file is
+ * deleted, so a Model that stops asking (a session that ended, a quit in
+ * progress) is not resumed with it. When no `report` is left at all, the
+ * record is cleared too.
  *
  * How the app ends decides the rest:
  *
@@ -63,6 +65,7 @@ import { SecureRandom } from "effect/crypto";
 import { UserDirectories } from "effect/persistence";
 import * as Osc7577 from "./internal/osc7577.ts";
 import * as Process from "./internal/process.ts";
+import * as Shutdown from "./internal/shutdown.ts";
 
 // --- The service ----------------------------------------------------------------
 
@@ -84,12 +87,21 @@ export class ProgramResume extends Context.Service<
     readonly hold: (name: string, text: string) => Effect.Effect<void, never, Scope.Scope>;
     /** The state `name` saved in the run this one resumes, as text. */
     readonly load: (name: string) => Effect.Effect<Option.Option<string>>;
-    /** Removes the record now, for a program that ended. Later holds report nothing. */
+    /**
+     * Removes the record now, for a program that ended. Later holds report
+     * nothing. Does nothing after `keep`.
+     */
     readonly clear: Effect.Effect<void>;
     /** Reports again, for a program that got its terminal back. */
     readonly refresh: Effect.Effect<void>;
-    /** Deletes this run's state files, for a program that ended. */
+    /** Deletes this run's state files, for a program that ended. Does nothing after `keep`. */
     readonly forget: Effect.Effect<void>;
+    /**
+     * Keeps the record and the files as they are, for a program whose terminal
+     * went away: holds that end from now on clear and delete nothing, and
+     * `clear` and `forget` do nothing.
+     */
+    readonly keep: Effect.Effect<void>;
   }
 >()("@app/ui-opentui-resume/OpenTuiResume/ProgramResume") {}
 
@@ -152,10 +164,18 @@ export const layer = (
 
       // --- The record -----------------------------------------------------------
 
-      const holds = new Set<number>();
+      // Each open hold, by the name it holds.
+      const holds = new Map<number, string>();
       let ids = 0;
-      let ended = false;
+      // "ended" after `clear`, "kept" after `keep`: from then on, ending holds changes nothing.
+      let status: "live" | "ended" | "kept" = "live";
       let pendingClear: Fiber.Fiber<void> | undefined;
+      const pendingDrops = new Map<string, Fiber.Fiber<void>>();
+
+      const isHeld = (name: string): boolean => {
+        for (const held of holds.values()) if (held === name) return true;
+        return false;
+      };
 
       const now = (): Osc7577.Stamp => ({
         pid,
@@ -172,45 +192,63 @@ export const layer = (
         pendingClear?.interruptUnsafe();
         pendingClear = undefined;
       };
+      const cancelPendingDrop = (name: string): void => {
+        pendingDrops.get(name)?.interruptUnsafe();
+        pendingDrops.delete(name);
+      };
+      const cancelPending = (): void => {
+        cancelPendingClear();
+        for (const fiber of pendingDrops.values()) fiber.interruptUnsafe();
+        pendingDrops.clear();
+      };
       const sendClear = (): void => {
         if (token !== undefined) write(Osc7577.clear(now(), token));
       };
       // A command that can't be reported clears the record, so an older one isn't resumed instead.
       const sendReport = (): Effect.Effect<void> => {
-        if (token === undefined || ended) return Effect.void;
+        if (token === undefined || status !== "live") return Effect.void;
         const built = Osc7577.report(now(), command, token);
         if (Result.isSuccess(built)) return Effect.sync(() => write(built.success));
         sendClear();
         return Effect.logWarning(`Not reported for resume: ${built.failure.reason}`);
       };
-      const release = (id: number) =>
-        Effect.suspend(() => {
-          holds.delete(id);
-          if (holds.size > 0 || ended) return Effect.void;
-          // A Subscription whose value changed closes before its replacement starts.
-          // Waiting a moment lets the replacement report instead of a clear and a report.
-          return Effect.sleep(grace).pipe(
-            Effect.andThen(
-              Effect.sync(() => {
-                pendingClear = undefined;
-                sendClear();
-              }),
-            ),
-            Effect.forkIn(scope),
-            Effect.flatMap((fiber) =>
-              Effect.sync(() => {
-                pendingClear = fiber;
-              }),
-            ),
+      // A Subscription whose value changed closes before its replacement starts.
+      // Waiting a moment lets the replacement report instead of a clear and a report.
+      const afterGrace = (effect: Effect.Effect<void>): Effect.Effect<Fiber.Fiber<void>> =>
+        Effect.sleep(grace).pipe(Effect.andThen(effect), Effect.forkIn(scope));
+      const release = Effect.fnUntraced(function* (id: number) {
+        const name = holds.get(id);
+        holds.delete(id);
+        if (status !== "live") return;
+        // A name nothing holds any more isn't resumed, even while other names keep the record.
+        if (name !== undefined && !isHeld(name)) {
+          cancelPendingDrop(name);
+          const fiber = yield* afterGrace(
+            Effect.suspend(() => {
+              pendingDrops.delete(name);
+              return status === "live" ? drop(name) : Effect.void;
+            }),
           );
-        });
+          pendingDrops.set(name, fiber);
+        }
+        if (holds.size === 0) {
+          cancelPendingClear();
+          pendingClear = yield* afterGrace(
+            Effect.sync(() => {
+              pendingClear = undefined;
+              if (status === "live" && holds.size === 0) sendClear();
+            }),
+          );
+        }
+      });
 
       // --- The state files ------------------------------------------------------
 
       const lock = yield* Semaphore.make(1);
       const newest = new Map<string, string>();
       const swept = new Set<string>();
-      const saved = new Set<string>();
+      // This run's file of each name it saved.
+      const saved = new Map<string, string>();
 
       const directoryOf = (name: string) =>
         Effect.map(directories.state(name), (directory) => path.join(directory, "resume"));
@@ -256,10 +294,21 @@ export const layer = (
             // Written aside and renamed, so a crash never leaves half a file to resume from.
             yield* fs.writeFileString(`${file}.tmp`, next, { mode: 0o600 });
             yield* fs.rename(`${file}.tmp`, file);
-            saved.add(file);
+            saved.set(name, file);
           }).pipe(quietly<void>(`saving ${name}`, undefined)),
         );
       };
+
+      // Deletes this run's file of `name`, unless a hold took the name back meanwhile.
+      const drop = (name: string): Effect.Effect<void> =>
+        lock.withPermit(
+          Effect.gen(function* () {
+            const file = saved.get(name);
+            if (file === undefined || isHeld(name)) return;
+            saved.delete(name);
+            yield* fs.remove(file, { force: true });
+          }).pipe(quietly<void>(`deleting ${name}`, undefined)),
+        );
 
       const load = Effect.fn("load")(
         function* (name: string, id: string) {
@@ -282,8 +331,9 @@ export const layer = (
             : Effect.acquireRelease(
                 Effect.gen(function* () {
                   cancelPendingClear();
+                  cancelPendingDrop(name);
                   const id = ++ids;
-                  holds.add(id);
+                  holds.set(id, name);
                   // The file goes first, so the record never names a run whose state isn't there.
                   yield* save(name, text);
                   yield* sendReport();
@@ -297,17 +347,24 @@ export const layer = (
             onSome: (id) => load(name, id),
           }),
         clear: Effect.sync(() => {
-          cancelPendingClear();
-          ended = true;
+          if (status === "kept") return;
+          cancelPending();
+          status = "ended";
           sendClear();
         }),
         refresh: Effect.suspend(() => (holds.size === 0 ? Effect.void : sendReport())),
         forget: lock.withPermit(
           Effect.gen(function* () {
-            for (const file of saved) yield* fs.remove(file, { force: true });
+            if (status === "kept") return;
+            for (const file of saved.values()) yield* fs.remove(file, { force: true });
             saved.clear();
           }).pipe(quietly<void>("deleting this run's files", undefined)),
         ),
+        keep: Effect.sync(() => {
+          if (status !== "live") return;
+          cancelPending();
+          status = "kept";
+        }),
       };
       return service;
     }),
@@ -394,19 +451,6 @@ export interface RunOptions<V extends View.Elements, RF, Events> extends OpenTui
   readonly self?: ReadonlyArray<string> | undefined;
 }
 
-// Prepended, so it runs before every listener already there. `NodeRuntime.runMain`'s
-// interrupts the app synchronously, renderer included, before later listeners run.
-const listen = (signals: ReadonlyArray<NodeJS.Signals>, listener: () => void) =>
-  Effect.acquireRelease(
-    Effect.sync(() => {
-      for (const signal of signals) process.prependListener(signal, listener);
-    }),
-    () =>
-      Effect.sync(() => {
-        for (const signal of signals) process.off(signal, listener);
-      }),
-  );
-
 /**
  * Runs an OpenTUI application as `OpenTuiHost.run` does, with `ProgramResume`
  * provided. It needs a `FileSystem` and a `Path`, such as `NodeServices.layer`,
@@ -453,27 +497,20 @@ export const run = <
     };
     return Effect.gen(function* () {
       const resume = yield* ProgramResume;
-      let terminalGone = false;
-      // Set before anything else reacts to the signal, so neither the clear nor the forget runs.
-      // Only on signals that end the run: a flag set while the app keeps going would make a
-      // later quit keep the record.
-      yield* listen(Process.terminalGoneSignalsFor(config.exitSignals), () => {
-        terminalGone = true;
-      });
-      yield* listen(["SIGCONT"], () => Effect.runSync(resume.refresh));
-      const forget = Effect.suspend(() => (terminalGone ? Effect.void : resume.forget));
-      yield* OpenTuiHost.run(component, props, {
-        ...mountOptions,
-        renderer: {
-          ...config,
-          ...(session === undefined ? {} : { nativeSession: session }),
-          // Runs inside `destroy()`, before the session closes, so the clear still goes out.
-          onDestroy: () => {
-            config.onDestroy?.();
-            if (!terminalGone) Effect.runSync(resume.clear);
+      yield* Shutdown.run(resume, config.exitSignals, (clear) =>
+        OpenTuiHost.run(component, props, {
+          ...mountOptions,
+          renderer: {
+            ...config,
+            ...(session === undefined ? {} : { nativeSession: session }),
+            // Runs inside `destroy()`, before the session closes, so the clear still goes out.
+            onDestroy: () => {
+              config.onDestroy?.();
+              clear();
+            },
           },
-        },
-      }).pipe(Effect.ensuring(forget));
+        }),
+      );
     }).pipe(
       Effect.scoped,
       Effect.provide(layer({ token, write, self }).pipe(Layer.provide(UserDirectories.layer))),

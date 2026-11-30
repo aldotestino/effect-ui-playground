@@ -27,7 +27,7 @@ Shaped like an `@effect/ui-opentui` module, so it can move there as written:
 src/
 ├── OpenTuiResume.ts              # make → report / restore, run, the ProgramResume service and its layer
 ├── testing/TestOpenTuiResume.ts  # a ProgramResume for TestHost, Story and Scene tests
-└── internal/                     # the protocol and what is read from the process, not exported
+└── internal/                     # the protocol, what is read from the process, and how a run's end is handled; not exported
 ```
 
 ## How an app ends
@@ -37,7 +37,7 @@ src/
 | The terminal went away: SIGHUP, SIGTERM, SIGPIPE                               | kept    | kept                  |
 | The program ended: Ctrl+C, `OpenTuiCommand.quit()`, SIGINT, SIGQUIT, a failure | cleared | deleted               |
 
-SIGHUP and SIGTERM are what a closing terminal, a logout and a shutdown send, and the spec forbids a clear on them. Dropping every `report` also clears the record, after a 100 ms grace so that a changed value reports once instead of clearing and reporting.
+SIGHUP and SIGTERM are what a closing terminal, a logout and a shutdown send, and the spec forbids a clear on them. While the app runs, dropping the last `report` of a name deletes that name's state file, and dropping every `report` also clears the record. Both wait for a 100 ms grace first, so that a changed value reports once instead of clearing and reporting.
 
 With a custom `renderer.exitSignals`, SIGHUP and SIGPIPE count as the terminal going away only when they are in the list. A signal the app doesn't exit on is left alone, so the app keeps running and a later quit still clears. SIGTERM always counts, because `NodeRuntime.runMain` ends the app on it.
 

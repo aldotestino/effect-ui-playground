@@ -90,6 +90,7 @@ export const layer = (
         }),
         refresh: Effect.void,
         forget: Effect.void,
+        keep: Effect.void,
       };
       const test: TestOpenTuiResume = {
         reported: (resumable) =>

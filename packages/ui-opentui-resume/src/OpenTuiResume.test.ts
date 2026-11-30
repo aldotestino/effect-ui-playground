@@ -16,6 +16,7 @@ import { Base64 } from "effect/encoding";
 import { UserDirectories } from "effect/persistence";
 import { TestClock } from "effect/testing";
 import * as Osc7577 from "./internal/osc7577.ts";
+import * as Shutdown from "./internal/shutdown.ts";
 import * as OpenTuiResume from "./OpenTuiResume.ts";
 
 const token = "dummy-token-replace-me";
@@ -97,7 +98,11 @@ const setup = Effect.fn("setup")(function* (options: SetupOptions = {}) {
   const fileOf = (name: string) =>
     Effect.map(files(name), (entries) => entries.map((entry) => entry.replace(/\.json$/, "")));
   const seen = () => written.map(read);
-  return { service, context, hold, subscribe, seen, files, fileOf, root };
+  // A delete after the grace runs on its own fiber, on the real file system, so the files
+  // are read after a moment of real time, whether one is expected to go or to stay.
+  const settledFiles = (name: string) =>
+    Effect.andThen(TestClock.withLive(Effect.sleep("50 millis")), files(name));
+  return { service, context, hold, subscribe, seen, files, settledFiles, fileOf, root };
 });
 
 const CounterState = Schema.Struct({ count: Schema.Number });
@@ -141,6 +146,46 @@ layer(NodeServices.layer)("OpenTuiResume", (it) => {
         yield* Scope.close(other, Exit.void);
         yield* TestClock.adjust("100 millis");
         assert.strictEqual(seen().at(-1), "clear");
+      }),
+    );
+
+    it.effect(
+      "deletes a name's file once nothing holds it, while another name keeps the record",
+      () =>
+        Effect.gen(function* () {
+          const { hold, seen, settledFiles } = yield* setup();
+          const counter = yield* hold("counter", text(1));
+          yield* hold("other", `"x"`);
+          yield* Scope.close(counter, Exit.void);
+          yield* TestClock.adjust("1 second");
+          assert.deepStrictEqual(yield* settledFiles("counter"), []);
+          assert.strictEqual((yield* settledFiles("other")).length, 1);
+          assert.notInclude(seen(), "clear");
+        }),
+    );
+
+    it.effect("keeps a name's file when a replacement holds it within the grace", () =>
+      Effect.gen(function* () {
+        const { hold, settledFiles } = yield* setup();
+        const first = yield* hold("counter", text(1));
+        yield* Scope.close(first, Exit.void);
+        yield* hold("counter", text(2));
+        yield* TestClock.adjust("1 second");
+        assert.strictEqual((yield* settledFiles("counter")).length, 1);
+      }),
+    );
+
+    it.effect("changes nothing once kept: no clear, and the files stay", () =>
+      Effect.gen(function* () {
+        const { service, hold, seen, settledFiles } = yield* setup();
+        const counter = yield* hold("counter", text(1));
+        yield* service.keep;
+        yield* Scope.close(counter, Exit.void);
+        yield* TestClock.adjust("1 second");
+        yield* service.clear;
+        yield* service.forget;
+        assert.deepStrictEqual(seen(), ["/usr/local/bin/app --resume <id>"]);
+        assert.strictEqual((yield* settledFiles("counter")).length, 1);
       }),
     );
 
@@ -271,6 +316,105 @@ layer(NodeServices.layer)("OpenTuiResume", (it) => {
         assert.isFalse(service.supported);
         assert.deepStrictEqual(seen(), []);
         assert.deepStrictEqual(yield* files("counter"), []);
+      }),
+    );
+  });
+
+  // `Shutdown.run` is what `run` wraps `OpenTuiHost.run` in. Here the app is a fake that
+  // reports, then ends as the renderer would: `destroy` calls `onDestroy`, then the
+  // Subscriptions close.
+  describe("how a run ends", () => {
+    // Calls only the listeners added since `before`, so the test runner's own never see it.
+    const deliver = (signal: NodeJS.Signals, before: ReadonlyArray<Function>) => {
+      for (const listener of process.listeners(signal)) {
+        if (!before.includes(listener)) (listener as (signal: NodeJS.Signals) => void)(signal);
+      }
+    };
+    const signals: ReadonlyArray<NodeJS.Signals> = ["SIGHUP", "SIGTERM", "SIGPIPE", "SIGCONT"];
+
+    const endRun = Effect.fn("endRun")(function* (options: {
+      readonly exitSignals?: ReadonlyArray<NodeJS.Signals> | undefined;
+      // What happens while the app runs, before it ends.
+      readonly during?: (signal: (signal: NodeJS.Signals) => void) => void;
+      // How it ends: a signal the renderer exits on, or a quit when absent.
+      readonly endedBy?: NodeJS.Signals;
+      readonly fails?: boolean;
+    }) {
+      const { service, subscribe, seen, settledFiles } = yield* setup();
+      const before = new Map(signals.map((signal) => [signal, process.listeners(signal)]));
+      const signal = (name: NodeJS.Signals) => deliver(name, before.get(name) ?? []);
+      const exit = yield* Shutdown.run(service, options.exitSignals, (onDestroy) =>
+        Effect.gen(function* () {
+          const reporting = yield* subscribe(CounterResume.report({ count: 5 }));
+          options.during?.(signal);
+          if (options.endedBy !== undefined) signal(options.endedBy);
+          onDestroy();
+          yield* Scope.close(reporting, Exit.void);
+          yield* TestClock.adjust("1 second");
+          if (options.fails === true) return yield* Effect.die("boom");
+        }),
+      ).pipe(Effect.scoped, Effect.exit);
+      const leftover = signals.filter(
+        (name) => process.listeners(name).length !== (before.get(name) ?? []).length,
+      );
+      return { exit, seen: seen(), files: yield* settledFiles("counter"), leftover };
+    });
+
+    const report = "/usr/local/bin/app --resume <id>";
+
+    it.effect("a quit clears the record and deletes the file", () =>
+      Effect.gen(function* () {
+        const ended = yield* endRun({});
+        assert.deepStrictEqual(ended.seen, [report, "clear"]);
+        assert.deepStrictEqual(ended.files, []);
+        assert.deepStrictEqual(ended.leftover, []);
+      }),
+    );
+
+    it.effect("a failure clears the record and deletes the file", () =>
+      Effect.gen(function* () {
+        const ended = yield* endRun({ fails: true });
+        assert.isTrue(Exit.isFailure(ended.exit));
+        assert.deepStrictEqual(ended.seen, [report, "clear"]);
+        assert.deepStrictEqual(ended.files, []);
+      }),
+    );
+
+    for (const signal of ["SIGHUP", "SIGTERM", "SIGPIPE"] as const) {
+      it.effect(`${signal} keeps the record and the file`, () =>
+        Effect.gen(function* () {
+          const ended = yield* endRun({ endedBy: signal });
+          assert.deepStrictEqual(ended.seen, [report]);
+          assert.strictEqual(ended.files.length, 1);
+          assert.deepStrictEqual(ended.leftover, []);
+        }),
+      );
+    }
+
+    it.effect("SIGTERM keeps the record even when the renderer doesn't exit on it", () =>
+      Effect.gen(function* () {
+        const ended = yield* endRun({ exitSignals: [], endedBy: "SIGTERM" });
+        assert.deepStrictEqual(ended.seen, [report]);
+        assert.strictEqual(ended.files.length, 1);
+      }),
+    );
+
+    it.effect("a SIGHUP the renderer doesn't exit on is left alone, so a later quit clears", () =>
+      Effect.gen(function* () {
+        const ended = yield* endRun({
+          exitSignals: ["SIGINT"],
+          during: (signal) => signal("SIGHUP"),
+        });
+        assert.deepStrictEqual(ended.seen, [report, "clear"]);
+        assert.deepStrictEqual(ended.files, []);
+        assert.deepStrictEqual(ended.leftover, []);
+      }),
+    );
+
+    it.effect("SIGCONT reports again", () =>
+      Effect.gen(function* () {
+        const ended = yield* endRun({ during: (signal) => signal("SIGCONT") });
+        assert.deepStrictEqual(ended.seen, [report, report, "clear"]);
       }),
     );
   });
