@@ -1,0 +1,26 @@
+{
+  "name": "@app/program-resume",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Program Resume Protocol (OSC 7577) for Effect UI terminal apps",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@effect/ui": "catalog:",
+    "@effect/ui-opentui": "catalog:",
+    "@opentui/core": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@types/node": "^26.6.11",
+    "vitest": "catalog:"
+  }
+}

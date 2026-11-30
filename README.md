@@ -4,6 +4,7 @@ Experiments with [`@effect/ui`](https://github.com/Effect-TS/ui) and its tools: 
 
 ```
 packages/domain   Counter's Schemas, init and update: no host, no DOM
+packages/program-resume  OSC 7577 program resume for terminal apps (see its README)
 apps/web          Html view (Vite, Tailwind, @effect/ui-kit), DevTools overlay, workbench
 apps/tui          OpenTUI view for the terminal
 apps/native       React Native view (Expo, Fabric, no React)
