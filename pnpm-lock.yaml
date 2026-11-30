@@ -95,6 +95,9 @@ importers:
       '@app/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@app/ui-opentui-resume':
+        specifier: workspace:*
+        version: link:../../packages/ui-opentui-resume
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.7(effect@4.1.7)(redis@6.4.0)
@@ -116,6 +119,10 @@ importers:
       effect:
         specifier: 'catalog:'
         version: 4.1.7
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
 
   apps/web:
     dependencies:
@@ -163,6 +170,34 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11))
+
+  packages/ui-opentui-resume:
+    dependencies:
+      '@effect/ui':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+      '@effect/ui-opentui':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)
+      '@opentui/core':
+        specifier: 'catalog:'
+        version: 0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10)
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.7
+    devDependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11))

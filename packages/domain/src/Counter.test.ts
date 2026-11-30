@@ -23,4 +23,11 @@ describe("Counter", () => {
       assert.strictEqual(story.model.count, 0);
     }),
   );
+
+  it.effect("starts from initialCount", () =>
+    Effect.gen(function* () {
+      const story = yield* Story.make(Counter, { initialCount: 7 });
+      assert.strictEqual(story.model.count, 7);
+    }),
+  );
 });

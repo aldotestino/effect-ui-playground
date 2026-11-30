@@ -1,0 +1,27 @@
+{
+  "name": "@app/ui-opentui-resume",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Program resume (OSC 7577) for @effect/ui-opentui apps",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@effect/ui": "catalog:",
+    "@effect/ui-opentui": "catalog:",
+    "@opentui/core": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@types/node": "^26.6.11",
+    "vitest": "catalog:"
+  }
+}

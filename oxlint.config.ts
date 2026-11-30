@@ -48,5 +48,7 @@ export default defineConfig({
     "effecttsgo/effect-fn-opportunity": "error",
     "effecttsgo/catch-tag-to-catch-reason": "error",
     "effecttsgo/multiple-catch-tag": "error",
+    // Effect's docgen tags, kept so a module can move to an Effect package as written.
+    "jsdoc/check-tag-names": ["warn", { definedTags: ["category", "stability", "since"] }],
   },
 });

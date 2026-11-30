@@ -1,4 +1,12 @@
-import { CounterMessage, CounterSpec, init, title, update } from "@app/domain/Counter";
+import {
+  CounterMessage,
+  CounterProps,
+  CounterSpec,
+  init,
+  title,
+  update,
+} from "@app/domain/Counter";
+import { OpenTuiResume } from "@app/ui-opentui-resume";
 import { Head } from "@effect/ui";
 import { OpenTui, OpenTuiSubscription } from "@effect/ui-opentui";
 import { RGBA } from "@opentui/core";
@@ -18,11 +26,17 @@ const SHORTCUTS = [
   { key: "r", message: CounterMessage.ClickedReset() },
 ];
 
+// After a terminal restart, the Counter comes back with the props it reported.
+export const CounterResume = OpenTuiResume.make("effect-ui-counter", CounterProps);
+
 // The logic comes from @app/domain; only the view and the keys are the terminal's.
 export const Counter = OpenTui.component(CounterSpec).make({
   init,
   update,
-  subscriptions: () => [OpenTuiSubscription.shortcuts(SHORTCUTS)],
+  subscriptions: ({ model }) => [
+    OpenTuiSubscription.shortcuts(SHORTCUTS),
+    CounterResume.report({ initialCount: model.count }),
+  ],
   head: ({ model }) => [Head.title(title(model))],
   view: (h, model) =>
     h.box
