@@ -10,6 +10,12 @@
 import { Component, UiSchema } from "@effect/ui";
 import { Schema } from "effect";
 
+/** `initialCount` seeds the Model, such as a terminal app resumed at the count it had. */
+export const CounterProps = Schema.Struct({
+  initialCount: Schema.optionalKey(Schema.Number),
+});
+export type CounterProps = typeof CounterProps.Type;
+
 export const CounterModel = Schema.Struct({
   count: Schema.Number,
 });
@@ -24,6 +30,7 @@ export const CounterMessage = UiSchema.TaggedEnum({
 /** The options every host's `component(...)` is called with. */
 export const CounterSpec = {
   name: "Counter",
+  props: CounterProps,
   model: CounterModel,
   message: CounterMessage,
 } as const;
@@ -31,7 +38,7 @@ export const CounterSpec = {
 // A definition with no elements: `init` and `update` don't depend on a host.
 const Counter = Component.define(CounterSpec);
 
-export const init = Counter.init(() => ({ count: 0 }));
+export const init = Counter.init(($) => ({ count: $.props.initialCount ?? 0 }));
 
 export const update = Counter.update({
   ClickedDecrement: ($) => $.evolve({ count: (count) => count - 1 }),
