@@ -10,20 +10,20 @@ catalogs:
       specifier: ^4.1.7
       version: 4.1.7
     '@effect/ui':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main
+      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c
+      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c
     '@effect/ui-devtools':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main
+      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c
+      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c
     '@effect/ui-kit':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main
+      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c
+      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c
     '@effect/ui-native':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main
+      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c
+      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c
     '@effect/ui-opentui':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main
+      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c
+      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c
     '@effect/vitest':
       specifier: ^4.1.7
       version: 4.1.7
@@ -64,16 +64,16 @@ importers:
         version: link:../../packages/domain
       '@effect/ui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       '@effect/ui-devtools':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
       '@effect/ui-kit':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
       '@effect/ui-native':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))
       effect:
         specifier: 'catalog:'
         version: 4.1.7
@@ -103,16 +103,16 @@ importers:
         version: 4.1.7(effect@4.1.7)(redis@6.4.0)
       '@effect/ui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       '@effect/ui-devtools':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
       '@effect/ui-kit':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
       '@effect/ui-opentui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)
       '@opentui/core':
         specifier: 'catalog:'
         version: 0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10)
@@ -131,10 +131,10 @@ importers:
         version: link:../../packages/domain
       '@effect/ui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       '@effect/ui-kit':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
       effect:
         specifier: 'catalog:'
         version: 4.1.7
@@ -144,7 +144,7 @@ importers:
         version: 4.1.7(effect@4.1.7)(redis@6.4.0)
       '@effect/ui-devtools':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))
@@ -162,7 +162,7 @@ importers:
     dependencies:
       '@effect/ui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       effect:
         specifier: 'catalog:'
         version: 4.1.7
@@ -178,10 +178,10 @@ importers:
     dependencies:
       '@effect/ui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       '@effect/ui-opentui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)
       '@opentui/core':
         specifier: 'catalog:'
         version: 0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10)
@@ -614,8 +614,8 @@ packages:
     resolution: {integrity: sha512-SGfx5zK3mMRDxe5Meli8saW07eQPJTwPhUgFsZ+8uNqWLuHoCHK7Xc2Mv0VWc2X0Z/0YDgwdvwx6bgAsxqxPtw==}
     hasBin: true
 
-  '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main':
-    resolution: {integrity: sha512-9yzCWj4EZeBzYqhSWJ+CewePj8Mxna3Q9V+efSu+Pb7bAZ7ncGsVs+kFPj4JeyWs9f0S3XhTQ6qEOOyET1Z4/Q==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main}
+  '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c':
+    resolution: {integrity: sha512-9yzCWj4EZeBzYqhSWJ+CewePj8Mxna3Q9V+efSu+Pb7bAZ7ncGsVs+kFPj4JeyWs9f0S3XhTQ6qEOOyET1Z4/Q==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c}
     version: 0.0.0
     hasBin: true
     peerDependencies:
@@ -627,15 +627,15 @@ packages:
       '@effect/platform-node':
         optional: true
 
-  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main':
-    resolution: {integrity: sha512-gjq1K43aSCazy3rrx6+z5N/fI0F9o7fwYClWSnkf4V8Q/yCfkoRDjjNkaxrCS+DhXO6yFgDT7PMDWphicmmRcg==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main}
+  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c':
+    resolution: {integrity: sha512-gjq1K43aSCazy3rrx6+z5N/fI0F9o7fwYClWSnkf4V8Q/yCfkoRDjjNkaxrCS+DhXO6yFgDT7PMDWphicmmRcg==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c}
     version: 0.0.0
     peerDependencies:
       '@effect/ui': ^0.0.0
       effect: ^4.1.6
 
-  '@effect/ui-native@https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main':
-    resolution: {integrity: sha512-bcHfJxFpmNC+38HcfKg+gmzF7X6AZ3E3PCr3QqYezoY5BEIp55BobNqZo/ZGUEzjb4UiZFpAL0Hg2YbRj1q9eQ==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main}
+  '@effect/ui-native@https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c':
+    resolution: {integrity: sha512-bcHfJxFpmNC+38HcfKg+gmzF7X6AZ3E3PCr3QqYezoY5BEIp55BobNqZo/ZGUEzjb4UiZFpAL0Hg2YbRj1q9eQ==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c}
     version: 0.0.0
     peerDependencies:
       '@effect/ui': ^0.0.0
@@ -652,16 +652,16 @@ packages:
       vite:
         optional: true
 
-  '@effect/ui-opentui@https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main':
-    resolution: {integrity: sha512-jkhoUoInB7/zgcv5zz5MQI2RA+eS1ik5XeXcgU9svSa4z9Dd6F+biiv1nEIUBLEN9Q0JMNM3E7TzRPPVB1fpmA==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main}
+  '@effect/ui-opentui@https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c':
+    resolution: {integrity: sha512-jkhoUoInB7/zgcv5zz5MQI2RA+eS1ik5XeXcgU9svSa4z9Dd6F+biiv1nEIUBLEN9Q0JMNM3E7TzRPPVB1fpmA==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c}
     version: 0.0.0
     peerDependencies:
       '@effect/ui': ^0.0.0
       '@opentui/core': ^0.9.9
       effect: ^4.1.4
 
-  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main':
-    resolution: {integrity: sha512-IYpVS2NN8mV782DL+9pXGhpoPfTW6/6r51/T7aVnGpvC2zW/KAsZULHJtshB77oP3vU47WzZ1i0iduG8ygGk1g==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@main}
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c':
+    resolution: {integrity: sha512-IYpVS2NN8mV782DL+9pXGhpoPfTW6/6r51/T7aVnGpvC2zW/KAsZULHJtshB77oP3vU47WzZ1i0iduG8ygGk1g==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c}
     version: 0.0.0
     peerDependencies:
       effect: ^4.1.4
@@ -3836,34 +3836,34 @@ snapshots:
       '@effect/tsgo-win32-arm64': 0.74.1
       '@effect/tsgo-win32-x64': 0.74.1
 
-  '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@main(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)':
+  '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)':
     dependencies:
-      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
-      '@effect/ui-kit': https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)
+      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
+      '@effect/ui-kit': https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
       effect: 4.1.7
     optionalDependencies:
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.4.0)
 
-  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)':
+  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)':
     dependencies:
-      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       effect: 4.1.7
 
-  '@effect/ui-native@https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(effect@4.1.7)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))':
+  '@effect/ui-native@https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
-      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       effect: 4.1.7
       react-native: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
     optionalDependencies:
       vite: 8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)
 
-  '@effect/ui-opentui@https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@main(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)':
+  '@effect/ui-opentui@https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)':
     dependencies:
-      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)
+      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       '@opentui/core': 0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10)
       effect: 4.1.7
 
-  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main(effect@4.1.7)':
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)':
     dependencies:
       effect: 4.1.7
 
