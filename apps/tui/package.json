@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node --experimental-ffi src/main.ts",
     "start:bun": "bun src/main.ts",
+    "test": "vitest run",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
@@ -20,6 +21,8 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11"
+    "@effect/vitest": "catalog:",
+    "@types/node": "^26.6.11",
+    "vitest": "catalog:"
   }
 }
