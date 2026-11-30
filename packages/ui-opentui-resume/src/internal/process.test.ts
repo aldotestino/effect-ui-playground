@@ -13,6 +13,15 @@ describe("process", () => {
     assert.deepStrictEqual(Process.launchId([]), Option.none());
   });
 
+  it("counts only the terminal-gone signals the run exits on", () => {
+    assert.deepStrictEqual(Process.terminalGoneSignalsFor(undefined), Process.terminalGoneSignals);
+    assert.deepStrictEqual(Process.terminalGoneSignalsFor([]), ["SIGTERM"]);
+    assert.deepStrictEqual(Process.terminalGoneSignalsFor(["SIGINT", "SIGPIPE"]), [
+      "SIGTERM",
+      "SIGPIPE",
+    ]);
+  });
+
   it("takes a valid token out of the environment", () => {
     const token = "dummy-token-replace-me";
     const env: NodeJS.ProcessEnv = { [Osc7577.tokenVariable]: token, HOME: "/home/user" };

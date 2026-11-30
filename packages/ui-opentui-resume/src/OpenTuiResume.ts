@@ -455,7 +455,9 @@ export const run = <
       const resume = yield* ProgramResume;
       let terminalGone = false;
       // Set before anything else reacts to the signal, so neither the clear nor the forget runs.
-      yield* listen(Process.terminalGoneSignals, () => {
+      // Only on signals that end the run: a flag set while the app keeps going would make a
+      // later quit keep the record.
+      yield* listen(Process.terminalGoneSignalsFor(config.exitSignals), () => {
         terminalGone = true;
       });
       yield* listen(["SIGCONT"], () => Effect.runSync(resume.refresh));

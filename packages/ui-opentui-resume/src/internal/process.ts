@@ -57,3 +57,17 @@ export const selfCommand = (): ReadonlyArray<string> => {
  * hand, or a crash, is the program ending, and clears it.
  */
 export const terminalGoneSignals: ReadonlyArray<NodeJS.Signals> = ["SIGHUP", "SIGTERM", "SIGPIPE"];
+
+/**
+ * The terminal-gone signals that end a run whose renderer exits on
+ * `exitSignals` (OpenTUI's own list when `undefined`). SIGTERM always does,
+ * through `NodeRuntime.runMain`. Any other one the renderer doesn't exit on
+ * leaves the program running, so it mustn't count as the terminal gone:
+ * listening on it would also take away Node's default exit on it.
+ */
+export const terminalGoneSignalsFor = (
+  exitSignals: ReadonlyArray<NodeJS.Signals> | undefined,
+): ReadonlyArray<NodeJS.Signals> =>
+  exitSignals === undefined
+    ? terminalGoneSignals
+    : terminalGoneSignals.filter((signal) => signal === "SIGTERM" || exitSignals.includes(signal));

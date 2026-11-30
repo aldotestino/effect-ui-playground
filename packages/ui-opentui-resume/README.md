@@ -39,6 +39,8 @@ src/
 
 SIGHUP and SIGTERM are what a closing terminal, a logout and a shutdown send, and the spec forbids a clear on them. Dropping every `report` also clears the record, after a 100 ms grace so that a changed value reports once instead of clearing and reporting.
 
+With a custom `renderer.exitSignals`, SIGHUP and SIGPIPE count as the terminal going away only when they are in the list. A signal the app doesn't exit on is left alone, so the app keeps running and a later quit still clears. SIGTERM always counts, because `NodeRuntime.runMain` ends the app on it.
+
 ## Testing
 
 `TestOpenTuiResume.layer` replaces `ProgramResume` in `TestHost` tests: it writes nothing, records what components report, and gives `restore` the values a test starts it with.
