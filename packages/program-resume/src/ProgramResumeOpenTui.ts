@@ -50,10 +50,12 @@ const defaultExitSignals: ReadonlyArray<NodeJS.Signals> = [
   "SIGBUS",
 ];
 
+// Prepended, so it runs before every listener already there. `NodeRuntime.runMain`'s
+// interrupts the app synchronously, renderer included, before later listeners run.
 const listen = (signals: ReadonlyArray<NodeJS.Signals>, listener: () => void) =>
   Effect.acquireRelease(
     Effect.sync(() => {
-      for (const signal of signals) process.on(signal, listener);
+      for (const signal of signals) process.prependListener(signal, listener);
     }),
     () =>
       Effect.sync(() => {
@@ -103,11 +105,13 @@ export const run = <
     return Effect.gen(function* () {
       const resume = yield* ProgramResume.ProgramResume;
       let signalled = false;
-      // Registered before the renderer's own listeners, so the flag is set when it ends.
+      // Set before anything else reacts to the signal, so neither the clear nor the forget runs.
       yield* listen(config.exitSignals ?? defaultExitSignals, () => {
         signalled = true;
       });
       yield* listen(["SIGCONT"], () => Effect.runSync(resume.refresh));
+      // Every end but a signal deletes this run's files: a quit, a failure, an interrupt.
+      const forget = Effect.suspend(() => (signalled ? Effect.void : resume.forget));
       yield* OpenTuiHost.run(component, props, {
         ...mountOptions,
         renderer: {
@@ -119,8 +123,7 @@ export const run = <
             if (!signalled) Effect.runSync(resume.clear);
           },
         },
-      });
-      if (!signalled) yield* resume.forget;
+      }).pipe(Effect.ensuring(forget));
     }).pipe(
       Effect.scoped,
       Effect.provide(
