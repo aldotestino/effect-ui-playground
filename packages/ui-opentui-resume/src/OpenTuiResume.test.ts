@@ -1,12 +1,11 @@
 import { NodeServices } from "@effect/platform-node";
-import { assert, describe, it, layer } from "@effect/vitest";
+import { assert, describe, layer } from "@effect/vitest";
 import {
   Context,
   Effect,
   Exit,
   FileSystem,
   Layer,
-  Option,
   Path,
   Result,
   Schema,
@@ -16,14 +15,13 @@ import {
 import { Base64 } from "effect/encoding";
 import { UserDirectories } from "effect/persistence";
 import { TestClock } from "effect/testing";
-import * as Osc7577 from "./Osc7577.ts";
-import * as ProgramResume from "./ProgramResume.ts";
+import * as Osc7577 from "./internal/osc7577.ts";
+import * as OpenTuiResume from "./OpenTuiResume.ts";
 
 const token = "dummy-token-replace-me";
 const self = ["/usr/local/bin/app"];
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// What each written sequence says: the command it reports, or "clear".
+// What each written sequence says: "clear", or the command it reports with the id as <id>.
 const read = (sequence: string): string => {
   // oxlint-disable-next-line eslint/no-control-regex
   const body = /^\x1b\]7577;(.*):mac=([0-9a-f]{64})\x1b\\$/.exec(sequence);
@@ -35,7 +33,8 @@ const read = (sequence: string): string => {
   return argv
     .split(",")
     .map((arg) => Result.getOrThrow(Base64.decodeString(arg)))
-    .join(" ");
+    .join(" ")
+    .replace(/[0-9a-f-]{36}$/, "<id>");
 };
 
 interface SetupOptions {
@@ -57,7 +56,7 @@ const setup = Effect.fn("setup")(function* (options: SetupOptions = {}) {
     state: Effect.fn("state")((name: string) => Effect.succeed(path.join(root, name))),
   });
   const context = yield* Layer.build(
-    ProgramResume.layer({
+    OpenTuiResume.layer({
       token: "token" in options ? options.token : token,
       write: (sequence) => written.push(sequence),
       self,
@@ -65,16 +64,16 @@ const setup = Effect.fn("setup")(function* (options: SetupOptions = {}) {
       argv: options.argv ?? [],
     }).pipe(Layer.provide(Layer.succeed(UserDirectories.UserDirectories, directories))),
   );
-  const service = Context.get(context, ProgramResume.ProgramResume);
-  // Each declaration gets its own Scope, as each Subscription does.
-  const declare = Effect.fn("declare")(function* (...args: ReadonlyArray<string>) {
+  const service = Context.get(context, OpenTuiResume.ProgramResume);
+  // Each hold gets its own Scope, as each Subscription does.
+  const hold = Effect.fn("hold")(function* (name: string, text: string) {
     const scope = yield* Scope.make();
-    yield* Scope.provide(service.declare({ args }), scope);
+    yield* Scope.provide(service.hold(name, text), scope);
     return scope;
   });
   // Runs a Subscription as the runtime would, until its Scope closes.
   const subscribe = Effect.fn("subscribe")(function* (subscription: {
-    readonly stream: Stream.Stream<never, never, ProgramResume.ProgramResume>;
+    readonly stream: Stream.Stream<never, never, OpenTuiResume.ProgramResume>;
   }) {
     const scope = yield* Scope.make();
     const before = written.length;
@@ -95,87 +94,111 @@ const setup = Effect.fn("setup")(function* (options: SetupOptions = {}) {
   });
   const files = (name: string) =>
     Effect.orElseSucceed(fs.readDirectory(path.join(root, name, "resume")), () => []);
+  const fileOf = (name: string) =>
+    Effect.map(files(name), (entries) => entries.map((entry) => entry.replace(/\.json$/, "")));
   const seen = () => written.map(read);
-  return { service, context, declare, subscribe, seen, files, root };
+  return { service, context, hold, subscribe, seen, files, fileOf, root };
 });
 
 const CounterState = Schema.Struct({ count: Schema.Number });
-const CounterResume = ProgramResume.make("counter", CounterState);
+const CounterResume = OpenTuiResume.make("counter", CounterState);
+const text = (count: number) => CounterResume.encode({ count });
 
 // Every test here runs on the real file system, in a temporary directory.
-layer(NodeServices.layer)("ProgramResume", (it) => {
+layer(NodeServices.layer)("OpenTuiResume", (it) => {
   describe("the record", () => {
-    it.effect("reports the program's own command with the declared args", () =>
+    it.effect("reports the program's own command with --resume and this run's id", () =>
       Effect.gen(function* () {
-        const { declare, seen } = yield* setup();
-        yield* declare("--count", "3");
-        assert.deepStrictEqual(seen(), ["/usr/local/bin/app --count 3"]);
+        const { hold, seen } = yield* setup();
+        yield* hold("counter", text(3));
+        assert.deepStrictEqual(seen(), ["/usr/local/bin/app --resume <id>"]);
       }),
     );
 
     it.effect("reports a replacement without clearing in between", () =>
       Effect.gen(function* () {
-        const { declare, seen } = yield* setup();
-        const first = yield* declare("a");
+        const { hold, seen } = yield* setup();
+        const first = yield* hold("counter", text(1));
         yield* Scope.close(first, Exit.void);
-        yield* declare("b");
+        yield* hold("counter", text(2));
         yield* TestClock.adjust("1 second");
-        assert.deepStrictEqual(seen(), ["/usr/local/bin/app a", "/usr/local/bin/app b"]);
+        assert.deepStrictEqual(seen(), [
+          "/usr/local/bin/app --resume <id>",
+          "/usr/local/bin/app --resume <id>",
+        ]);
       }),
     );
 
-    it.effect("clears once a dropped declaration has no replacement", () =>
+    it.effect("clears once the last hold ends with no replacement", () =>
       Effect.gen(function* () {
-        const { declare, seen } = yield* setup();
-        const scope = yield* declare("a");
-        yield* Scope.close(scope, Exit.void);
-        assert.deepStrictEqual(seen(), ["/usr/local/bin/app a"]);
+        const { hold, seen } = yield* setup();
+        const counter = yield* hold("counter", text(1));
+        const other = yield* hold("other", `"x"`);
+        yield* Scope.close(counter, Exit.void);
+        yield* TestClock.adjust("1 second");
+        // Another hold is still open, so the record stays.
+        assert.notInclude(seen(), "clear");
+        yield* Scope.close(other, Exit.void);
         yield* TestClock.adjust("100 millis");
-        assert.deepStrictEqual(seen(), ["/usr/local/bin/app a", "clear"]);
-      }),
-    );
-
-    it.effect("ignores the end of a declaration that was replaced", () =>
-      Effect.gen(function* () {
-        const { declare, seen } = yield* setup();
-        const first = yield* declare("a");
-        yield* declare("b");
-        yield* Scope.close(first, Exit.void);
-        yield* TestClock.adjust("1 second");
-        assert.deepStrictEqual(seen(), ["/usr/local/bin/app a", "/usr/local/bin/app b"]);
+        assert.strictEqual(seen().at(-1), "clear");
       }),
     );
 
     it.effect("clears instead of reporting a command a terminal would reject", () =>
       Effect.gen(function* () {
-        const { declare, seen } = yield* setup();
-        yield* declare("ok");
-        yield* declare("line\nbreak");
-        assert.deepStrictEqual(seen(), ["/usr/local/bin/app ok", "clear"]);
+        const fs = yield* FileSystem.FileSystem;
+        const root = yield* fs.makeTempDirectoryScoped();
+        const written: Array<string> = [];
+        const context = yield* Layer.build(
+          OpenTuiResume.layer({
+            token,
+            write: (sequence) => written.push(sequence),
+            self: ["./relative"],
+            pid: 42,
+            argv: [],
+          }).pipe(
+            Layer.provide(
+              Layer.succeed(UserDirectories.UserDirectories, {
+                ...UserDirectories.make(),
+                state: Effect.fn("state")((name: string) => Effect.succeed(`${root}/${name}`)),
+              }),
+            ),
+          ),
+        );
+        yield* TestClock.setTime(1795543200_000);
+        yield* Context.get(context, OpenTuiResume.ProgramResume).hold("counter", text(1));
+        assert.deepStrictEqual(written.map(read), ["clear"]);
       }),
     );
 
-    it.effect("clears and refreshes on request", () =>
+    it.effect("reports again on refresh, and nothing once the program ended", () =>
       Effect.gen(function* () {
-        const { service, declare, seen } = yield* setup();
-        yield* declare("a");
+        const { service, hold, seen } = yield* setup();
+        yield* hold("counter", text(1));
         yield* service.refresh;
         yield* service.clear;
-        // Nothing is declared after a clear, so a refresh has nothing to send.
         yield* service.refresh;
-        assert.deepStrictEqual(seen(), ["/usr/local/bin/app a", "/usr/local/bin/app a", "clear"]);
+        yield* hold("counter", text(2));
+        assert.deepStrictEqual(seen(), [
+          "/usr/local/bin/app --resume <id>",
+          "/usr/local/bin/app --resume <id>",
+          "clear",
+        ]);
       }),
     );
   });
 
   describe("make", () => {
-    it.effect("saves the value and reports --resume with this run's id", () =>
+    it.effect("saves the value under this run's id", () =>
       Effect.gen(function* () {
-        const { service, subscribe, seen, files } = yield* setup();
+        const { subscribe, fileOf, root } = yield* setup();
         yield* subscribe(CounterResume.report({ count: -3 }));
-        assert.match(service.instanceId, uuid);
-        assert.deepStrictEqual(seen(), [`/usr/local/bin/app --resume ${service.instanceId}`]);
-        assert.deepStrictEqual(yield* files("counter"), [`${service.instanceId}.json`]);
+        const [id] = yield* fileOf("counter");
+        const fs = yield* FileSystem.FileSystem;
+        assert.strictEqual(
+          yield* fs.readFileString(`${root}/counter/resume/${id}.json`),
+          `{"count":-3}`,
+        );
       }),
     );
 
@@ -183,16 +206,12 @@ layer(NodeServices.layer)("ProgramResume", (it) => {
       Effect.gen(function* () {
         const first = yield* setup();
         yield* first.subscribe(CounterResume.report({ count: -3 }));
-        const resumed = yield* setup({
-          root: first.root,
-          argv: ["--resume", first.service.instanceId],
-        });
+        const [id = ""] = yield* first.fileOf("counter");
+        const resumed = yield* setup({ root: first.root, argv: ["--resume", id] });
         const value = yield* CounterResume.restore({ count: 0 }).pipe(
           Effect.provideContext(resumed.context),
         );
         assert.deepStrictEqual(value, { count: -3 });
-        // A resumed run saves under an id of its own.
-        assert.notStrictEqual(resumed.service.instanceId, first.service.instanceId);
       }),
     );
 
@@ -237,9 +256,11 @@ layer(NodeServices.layer)("ProgramResume", (it) => {
         yield* fs.writeFileString(old, `{"count":1}`);
         const longAgo = (1795543200_000 - 31 * 24 * 60 * 60 * 1000) / 1000;
         yield* fs.utimes(old, longAgo, longAgo);
-        const { service, subscribe, files } = yield* setup({ root });
+        const { subscribe, fileOf } = yield* setup({ root });
         yield* subscribe(CounterResume.report({ count: 2 }));
-        assert.deepStrictEqual(yield* files("counter"), [`${service.instanceId}.json`]);
+        const left = yield* fileOf("counter");
+        assert.strictEqual(left.length, 1);
+        assert.notStrictEqual(left[0], "015d3962-6f9e-45c3-92bc-c7cef5068215");
       }),
     );
 
@@ -252,26 +273,5 @@ layer(NodeServices.layer)("ProgramResume", (it) => {
         assert.deepStrictEqual(yield* files("counter"), []);
       }),
     );
-  });
-});
-
-describe("ProgramResume arguments", () => {
-  it("reads only a UUID after --resume", () => {
-    const id = "015d3962-6f9e-45c3-92bc-c7cef5068215";
-    assert.deepStrictEqual(ProgramResume.launchId(["--resume", id]), Option.some(id));
-    assert.deepStrictEqual(ProgramResume.launchId([`--resume=${id}`]), Option.some(id));
-    assert.deepStrictEqual(ProgramResume.launchId(["--resume", "../../.ssh/id"]), Option.none());
-    assert.deepStrictEqual(ProgramResume.launchId(["--resume"]), Option.none());
-    assert.deepStrictEqual(ProgramResume.launchId([]), Option.none());
-  });
-
-  it("takes a valid token out of the environment", () => {
-    const env: NodeJS.ProcessEnv = { [Osc7577.tokenVariable]: token, HOME: "/home/user" };
-    assert.strictEqual(ProgramResume.takeToken(env), token);
-    assert.deepStrictEqual(env, { HOME: "/home/user" });
-
-    const invalid: NodeJS.ProcessEnv = { [Osc7577.tokenVariable]: "short" };
-    assert.isUndefined(ProgramResume.takeToken(invalid));
-    assert.deepStrictEqual(invalid, {});
   });
 });

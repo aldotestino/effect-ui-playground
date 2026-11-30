@@ -6,7 +6,7 @@ import {
   title,
   update,
 } from "@app/domain/Counter";
-import * as ProgramResume from "@app/program-resume/ProgramResume";
+import { OpenTuiResume } from "@app/ui-opentui-resume";
 import { Head } from "@effect/ui";
 import { OpenTui, OpenTuiSubscription } from "@effect/ui-opentui";
 import { RGBA } from "@opentui/core";
@@ -27,7 +27,7 @@ const SHORTCUTS = [
 ];
 
 // After a terminal restart, the Counter comes back with the props it reported.
-export const CounterResume = ProgramResume.make("effect-ui-counter", CounterProps);
+export const CounterResume = OpenTuiResume.make("effect-ui-counter", CounterProps);
 
 // The logic comes from @app/domain; only the view and the keys are the terminal's.
 export const Counter = OpenTui.component(CounterSpec).make({

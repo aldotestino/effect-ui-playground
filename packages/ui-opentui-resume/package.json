@@ -1,11 +1,12 @@
 {
-  "name": "@app/program-resume",
+  "name": "@app/ui-opentui-resume",
   "version": "0.0.0",
   "private": true,
-  "description": "Program Resume Protocol (OSC 7577) for Effect UI terminal apps",
+  "description": "Program resume (OSC 7577) for @effect/ui-opentui apps",
   "type": "module",
   "exports": {
-    "./*": "./src/*.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
   },
   "scripts": {
     "test": "vitest run",

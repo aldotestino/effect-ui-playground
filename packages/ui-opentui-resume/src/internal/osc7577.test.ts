@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Result } from "effect";
-import * as Osc7577 from "./Osc7577.ts";
+import * as Osc7577 from "./osc7577.ts";
 
 // The token and reports from the spec's examples, whose macs are real.
 const token = "dummy-token-replace-me";

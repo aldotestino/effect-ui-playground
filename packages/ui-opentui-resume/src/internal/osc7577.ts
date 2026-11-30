@@ -8,6 +8,8 @@
  * built, so a command a terminal would reject is never sent: `report` fails
  * with `InvalidCommand` instead, and the caller sends `clear` so that an
  * older command isn't resumed in its place.
+ *
+ * @internal
  */
 // Synchronous on purpose: the clear a user's quit sends is written inside OpenTUI's
 // `destroy()`, before its output closes, and Effect's Digest runs on async WebCrypto.
