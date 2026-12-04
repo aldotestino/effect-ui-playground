@@ -7,32 +7,26 @@ settings:
 catalogs:
   default:
     '@effect/platform-node':
-      specifier: ^4.1.7
-      version: 4.1.7
-    '@effect/ui':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c
+      specifier: ^4.2.0
+      version: 4.2.0
     '@effect/ui-devtools':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c
-    '@effect/ui-kit':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c
+      specifier: ^4.2.0
+      version: 4.2.0
     '@effect/ui-native':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c
+      specifier: ^4.2.0
+      version: 4.2.0
     '@effect/ui-opentui':
-      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c
-      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c
+      specifier: ^4.2.0
+      version: 4.2.0
     '@effect/vitest':
-      specifier: ^4.1.7
-      version: 4.1.7
+      specifier: ^4.2.0
+      version: 4.2.0
     '@opentui/core':
       specifier: ^0.9.9
       version: 0.9.9
     effect:
-      specifier: ^4.1.7
-      version: 4.1.7
+      specifier: ^4.2.0
+      version: 4.2.0
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
@@ -62,21 +56,15 @@ importers:
       '@app/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@effect/ui':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       '@effect/ui-devtools':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
-      '@effect/ui-kit':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
+        version: 4.2.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(effect@4.2.0)
       '@effect/ui-native':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))
+        version: 4.2.0(effect@4.2.0)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.0
       expo:
         specifier: ~58.1.0
         version: 58.1.0(@babel/core@7.29.16(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@5.9.3)
@@ -100,29 +88,23 @@ importers:
         version: link:../../packages/ui-opentui-resume
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
-      '@effect/ui':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
+        version: 4.2.0(effect@4.2.0)(redis@6.4.0)
       '@effect/ui-devtools':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
-      '@effect/ui-kit':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
+        version: 4.2.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(effect@4.2.0)
       '@effect/ui-opentui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)
+        version: 4.2.0(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.2.0)
       '@opentui/core':
         specifier: 'catalog:'
         version: 0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10)
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.0
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))
+        version: 4.2.0(effect@4.2.0)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -135,22 +117,16 @@ importers:
       '@app/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@effect/ui':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
-      '@effect/ui-kit':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.0
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+        version: 4.2.0(effect@4.2.0)(redis@6.4.0)
       '@effect/ui-devtools':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
+        version: 4.2.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(effect@4.2.0)
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))
@@ -166,41 +142,35 @@ importers:
 
   packages/domain:
     dependencies:
-      '@effect/ui':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.0
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))
+        version: 4.2.0(effect@4.2.0)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11))
 
   packages/ui-opentui-resume:
     dependencies:
-      '@effect/ui':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       '@effect/ui-opentui':
         specifier: 'catalog:'
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)
+        version: 4.2.0(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.2.0)
       '@opentui/core':
         specifier: 'catalog:'
         version: 0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10)
       effect:
         specifier: 'catalog:'
-        version: 4.1.7
+        version: 4.2.0
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+        version: 4.2.0(effect@4.2.0)(redis@6.4.0)
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))
+        version: 4.2.0(effect@4.2.0)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -568,17 +538,17 @@ packages:
     resolution: {integrity: sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ==}
     engines: {node: '>=6.9.0'}
 
-  '@effect/platform-node-shared@4.1.7':
-    resolution: {integrity: sha512-EDnlB5zL6EW0ahVAeQAUtpuMHc/0yruMLKBsX3nC4Zn3PuG4McWv2A6Rvdk2OUSFM/OFTCclt3sKWNCvk3pEUw==}
+  '@effect/platform-node-shared@4.2.0':
+    resolution: {integrity: sha512-jDUwIMXXv+K0cGVg/3P/rFeDNbmPZw1gMwLBXIl8YWo4tExNtE2BI6fSpiFG2ivF8vQ80ee9IZZ0D2YMoTXIEg==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
 
-  '@effect/platform-node@4.1.7':
-    resolution: {integrity: sha512-+hWmfkd5QtfeDKdCnyf+Vs/XK6lnNCfwXWMXWb6YOAyhAQC6qBvHNR5Tx6Lkk8l33eL8xAalHexXF64jL8ABiQ==}
+  '@effect/platform-node@4.2.0':
+    resolution: {integrity: sha512-WkG7WrPHMqwt4qEZJ7areQD3jrCqErPsfcwpi/qqgC2aw5ylkIf5iabNxKxzVyyqkkrM6Dmp5BKwZZ+9SXQKHw==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
       redis: '>=5.1.0 <7.0.0'
 
   '@effect/tsgo-darwin-arm64@0.74.1':
@@ -620,62 +590,45 @@ packages:
     resolution: {integrity: sha512-SGfx5zK3mMRDxe5Meli8saW07eQPJTwPhUgFsZ+8uNqWLuHoCHK7Xc2Mv0VWc2X0Z/0YDgwdvwx6bgAsxqxPtw==}
     hasBin: true
 
-  '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c':
-    resolution: {integrity: sha512-9yzCWj4EZeBzYqhSWJ+CewePj8Mxna3Q9V+efSu+Pb7bAZ7ncGsVs+kFPj4JeyWs9f0S3XhTQ6qEOOyET1Z4/Q==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c}
-    version: 0.0.0
+  '@effect/ui-devtools@4.2.0':
+    resolution: {integrity: sha512-E830ux0P0YtfYFI/GgDSc3jY4J+QECp1WRvcCPzGYjxnLCIkxTJlgwuNM9V72WQOsn1L8TCLjuxEpI+c/l1BLw==}
     hasBin: true
     peerDependencies:
-      '@effect/platform-node': ^4.1.4
-      '@effect/ui': ^0.0.0
-      '@effect/ui-kit': ^0.0.0
-      effect: ^4.1.4
+      '@effect/platform-node': ^4.2.0
+      effect: ^4.2.0
     peerDependenciesMeta:
       '@effect/platform-node':
         optional: true
 
-  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c':
-    resolution: {integrity: sha512-gjq1K43aSCazy3rrx6+z5N/fI0F9o7fwYClWSnkf4V8Q/yCfkoRDjjNkaxrCS+DhXO6yFgDT7PMDWphicmmRcg==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c}
-    version: 0.0.0
+  '@effect/ui-native@4.2.0':
+    resolution: {integrity: sha512-wiOAtf3bZD/07VHk4cXv2t1CHg89urIlHypHp301iWYcOAQEcNOtp2iQK5pH1gNlQcYGI8StzMg/bvgWDPK8mw==}
     peerDependencies:
-      '@effect/ui': ^0.0.0
-      effect: ^4.1.6
-
-  '@effect/ui-native@https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c':
-    resolution: {integrity: sha512-bcHfJxFpmNC+38HcfKg+gmzF7X6AZ3E3PCr3QqYezoY5BEIp55BobNqZo/ZGUEzjb4UiZFpAL0Hg2YbRj1q9eQ==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c}
-    version: 0.0.0
-    peerDependencies:
-      '@effect/ui': ^0.0.0
-      effect: ^4.1.4
+      effect: ^4.2.0
       flow-remove-types: ^2.343.0
-      react-native: '>=0.88.0'
+      react-native: '>=0.83.0'
+      react-native-macos: '>=0.83.0'
       sucrase: ^3.35.1
       vite: ^8.0.0
     peerDependenciesMeta:
       flow-remove-types:
+        optional: true
+      react-native-macos:
         optional: true
       sucrase:
         optional: true
       vite:
         optional: true
 
-  '@effect/ui-opentui@https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c':
-    resolution: {integrity: sha512-jkhoUoInB7/zgcv5zz5MQI2RA+eS1ik5XeXcgU9svSa4z9Dd6F+biiv1nEIUBLEN9Q0JMNM3E7TzRPPVB1fpmA==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c}
-    version: 0.0.0
+  '@effect/ui-opentui@4.2.0':
+    resolution: {integrity: sha512-Am3tCnuil+8ecP/7aYa3FXtO2vhFVfxpuQdpM3yYbBaQesQWpAUrTqjIkTysRf2TX8XSH6mmPESboAIICzS8Vw==}
     peerDependencies:
-      '@effect/ui': ^0.0.0
       '@opentui/core': ^0.9.9
-      effect: ^4.1.4
+      effect: ^4.2.0
 
-  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c':
-    resolution: {integrity: sha512-IYpVS2NN8mV782DL+9pXGhpoPfTW6/6r51/T7aVnGpvC2zW/KAsZULHJtshB77oP3vU47WzZ1i0iduG8ygGk1g==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c}
-    version: 0.0.0
+  '@effect/vitest@4.2.0':
+    resolution: {integrity: sha512-Aifs7PrGY+6tSYrUjHsnWsdA/DY3RmPiwom0kIbF4U7pf3KwVPe5OllrBhUTQabdFiS4+trc76rPbPEwQBWIfA==}
     peerDependencies:
-      effect: ^4.1.4
-
-  '@effect/vitest@4.1.7':
-    resolution: {integrity: sha512-4Rj7db3Zol7HtCkuQ2KZ26KrbIWIKAS2rpvH5s3drB1sMZh93nSaK6zXZ6EOtMtWl2CM/flz7tJ8ADaMCRHUWw==}
-    peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
       vitest: '>=5.0.0 <6.0.0'
 
   '@expo/cli@58.1.22':
@@ -1997,8 +1950,8 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
-  effect@4.1.7:
-    resolution: {integrity: sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing==}
+  effect@4.2.0:
+    resolution: {integrity: sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ==}
 
   electron-to-chromium@1.5.495:
     resolution: {integrity: sha512-dZcmtNbDI5oeT9uP9Z+D7h/H5C1mvBewDTLgZgo9WgyPmqOXSt2cmoCK99evPygUOn9lyXZ4w0Eb8APrkBjqBA==}
@@ -3792,19 +3745,19 @@ snapshots:
       '@babel/helper-string-parser': 7.29.15
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@effect/platform-node-shared@4.1.7(effect@4.1.7)':
+  '@effect/platform-node-shared@4.2.0(effect@4.2.0)':
     dependencies:
       '@types/ws': 8.18.2
-      effect: 4.1.7
+      effect: 4.2.0
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0)':
+  '@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0)':
     dependencies:
-      '@effect/platform-node-shared': 4.1.7(effect@4.1.7)
-      effect: 4.1.7
+      '@effect/platform-node-shared': 4.2.0(effect@4.2.0)
+      effect: 4.2.0
       redis: 6.4.0
       undici: 8.14.0
     transitivePeerDependencies:
@@ -3842,40 +3795,27 @@ snapshots:
       '@effect/tsgo-win32-arm64': 0.74.1
       '@effect/tsgo-win32-x64': 0.74.1
 
-  '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)':
+  '@effect/ui-devtools@4.2.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(effect@4.2.0)':
     dependencies:
-      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
-      '@effect/ui-kit': https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)
-      effect: 4.1.7
+      effect: 4.2.0
     optionalDependencies:
-      '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0)
 
-  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)':
+  '@effect/ui-native@4.2.0(effect@4.2.0)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))':
     dependencies:
-      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
-      effect: 4.1.7
-
-  '@effect/ui-native@https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(effect@4.1.7)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))':
-    dependencies:
-      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
-      effect: 4.1.7
+      effect: 4.2.0
       react-native: 0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
     optionalDependencies:
       vite: 8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)
 
-  '@effect/ui-opentui@https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7))(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.1.7)':
+  '@effect/ui-opentui@4.2.0(@opentui/core@0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10))(effect@4.2.0)':
     dependencies:
-      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)
       '@opentui/core': 0.9.9(typescript@5.9.3)(web-tree-sitter@0.25.10)
-      effect: 4.1.7
+      effect: 4.2.0
 
-  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c(effect@4.1.7)':
+  '@effect/vitest@4.2.0(effect@4.2.0)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))':
     dependencies:
-      effect: 4.1.7
-
-  '@effect/vitest@4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)))':
-    dependencies:
-      effect: 4.1.7
+      effect: 4.2.0
       vitest: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11))
 
   '@expo/cli@58.1.22(@expo/dom-webview@58.0.2)(expo-constants@58.0.16(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3))(expo-font@58.0.12(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.16(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@5.9.3)':
@@ -5092,7 +5032,7 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  effect@4.1.7: {}
+  effect@4.2.0: {}
 
   electron-to-chromium@1.5.495: {}
 

@@ -38,9 +38,9 @@
  *
  * @stability experimental
  */
-import { Subscription } from "@effect/ui";
-import type * as Component from "@effect/ui/Component";
-import type * as View from "@effect/ui/View";
+import { Subscription } from "effect/ui";
+import type * as Component from "effect/ui/Component";
+import type * as View from "effect/ui/View";
 import type { OpenTui } from "@effect/ui-opentui";
 import { OpenTuiHost } from "@effect/ui-opentui";
 import { NativeSession } from "@opentui/core";
@@ -476,7 +476,7 @@ export const run = <
 >(
   component: Component.Members<Name, Props, Model, Msg, Events, R, V, any> &
     OpenTuiHost.OpenTuiRoot<V>,
-  props: Props | Effect.Effect<Props, never, RP>,
+  props: Component.PropsInput<Props, never, RP>,
   options?: RunOptions<V, RF, Events>,
 ): Effect.Effect<
   void,

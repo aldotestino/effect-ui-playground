@@ -1,6 +1,6 @@
 import { CounterMessage } from "@app/domain/Counter";
 import { TestOpenTuiResume } from "@app/ui-opentui-resume/testing";
-import { TestHost } from "@effect/ui/testing";
+import { TestHost } from "effect/ui/testing";
 import { TestOpenTuiEvents } from "@effect/ui-opentui/testing";
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, Layer, Option } from "effect";
