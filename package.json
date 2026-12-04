@@ -8,7 +8,6 @@
     "tui": "pnpm --filter @app/tui start",
     "ios": "pnpm --filter @app/native ios",
     "devtools": "pnpm --filter @app/web exec effect-ui-devtools",
-    "update:ui": "scripts/update-ui.sh",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

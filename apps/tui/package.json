@@ -13,9 +13,7 @@
     "@app/domain": "workspace:*",
     "@app/ui-opentui-resume": "workspace:*",
     "@effect/platform-node": "catalog:",
-    "@effect/ui": "catalog:",
     "@effect/ui-devtools": "catalog:",
-    "@effect/ui-kit": "catalog:",
     "@effect/ui-opentui": "catalog:",
     "@opentui/core": "catalog:",
     "effect": "catalog:"

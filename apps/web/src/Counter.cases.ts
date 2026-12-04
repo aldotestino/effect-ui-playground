@@ -1,4 +1,4 @@
-import { Case } from "@effect/ui/testing";
+import { Case } from "effect/ui/testing";
 import { CounterMessage } from "@app/domain/Counter";
 import { Counter } from "./Counter.ts";
 

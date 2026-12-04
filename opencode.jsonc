@@ -3,11 +3,7 @@
   "references": {
     "effect": {
       "repository": "https://github.com/Effect-TS/effect",
-      "description": "Use this whenever there's any questions about Effect or you need to know how to do something in Effect.",
-    },
-    "effect-ui": {
-      "repository": "https://github.com/Effect-TS/ui",
-      "description": "Use this whenever there's any questions about Effect UI or you need to know how to do something in Effect UI.",
+      "description": "Use this whenever there's any questions about Effect or Effect UI (effect/ui), or you need to know how to do something in them.",
     },
   },
   "mcp": {

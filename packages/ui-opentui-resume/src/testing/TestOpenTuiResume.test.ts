@@ -1,5 +1,5 @@
-import { UiSchema } from "@effect/ui";
-import { TestHost } from "@effect/ui/testing";
+import { UiSchema } from "effect/ui";
+import { TestHost } from "effect/ui/testing";
 import { OpenTui } from "@effect/ui-opentui";
 import { TestOpenTuiEvents } from "@effect/ui-opentui/testing";
 import { assert, describe, it } from "@effect/vitest";

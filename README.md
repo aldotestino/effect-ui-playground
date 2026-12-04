@@ -1,11 +1,11 @@
 # effect-ui-playground
 
-Experiments with [`@effect/ui`](https://github.com/Effect-TS/ui) and its tools: one component's logic, three hosts.
+Experiments with [Effect UI](https://github.com/Effect-TS/effect) (`effect/ui`) and its tools: one component's logic, three hosts.
 
 ```
 packages/domain   Counter's Schemas, init and update: no host, no DOM
 packages/ui-opentui-resume  Program resume (OSC 7577) for the OpenTUI app (see its README)
-apps/web          Html view (Vite, Tailwind, @effect/ui-kit), DevTools overlay, workbench
+apps/web          Html view (Vite, Tailwind, effect/ui/kit), DevTools overlay, workbench
 apps/tui          OpenTUI view for the terminal
 apps/native       React Native view (Expo, Fabric, no React)
 ```
@@ -24,7 +24,6 @@ Native.component(CounterSpec).make({ init, update, view }); // apps/native
 | --------------------------------- | -------------------------------------------------------------------------- |
 | `pnpm web`                        | Web app, plus the DevTools server and its MCP endpoint on `127.0.0.1:4774` |
 | `pnpm devtools`                   | Only the DevTools server, for the terminal and native apps                 |
-| `pnpm update:ui`                  | Pins every `@effect/ui*` package to the latest effect-ui `main` commit     |
 | `pnpm tui`                        | Terminal app (Node 26.4+ with `--experimental-ffi`; or `start:bun`)        |
 | `pnpm ios`                        | Builds the iOS dev client, installs it on a simulator and starts Metro     |
 | `pnpm test`                       | Story tests for the shared logic                                           |
@@ -34,4 +33,4 @@ Every app sends its message log to the same DevTools server, so an agent connect
 
 The workbench is at `/__workbench/` while `pnpm web` runs, with one page per case in `apps/web/src/*.cases.ts`.
 
-The `@effect/ui*` packages are pkg.pr.new snapshots of one effect-ui commit, listed once in `pnpm-workspace.yaml`. They are pinned to a commit rather than `@main` because the `@main` tarball changes on every effect-ui merge, which breaks the lockfile on a clean install such as CI. `pnpm update:ui` re-pins all of them to the latest `main` commit; `pnpm update:ui <sha>` pins a given one.
+Effect UI ships with Effect 4.2: the core, the Html host, the kit and the testing tools are `effect/ui`, `effect/ui/html`, `effect/ui/kit` and `effect/ui/testing`, and the terminal host, native host and DevTools are the `@effect/ui-opentui`, `@effect/ui-native` and `@effect/ui-devtools` packages on npm. Their versions are listed once in `pnpm-workspace.yaml`.

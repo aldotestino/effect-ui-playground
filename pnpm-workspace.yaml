@@ -3,17 +3,14 @@ packages:
   - packages/*
 
 # One version of each shared dependency, used as `catalog:` in every package.
-# The @effect/ui* snapshots are pinned to one Effect-TS/ui commit, so the lockfile
-# stays valid when effect-ui main moves; `pnpm update:ui` re-pins them all to the
-# latest main commit (or `pnpm update:ui <sha>` to a given one).
+# The core of Effect UI (effect/ui, effect/ui/html, effect/ui/kit, effect/ui/testing)
+# ships inside `effect`; the hosts and devtools are separate @effect/ui-* packages.
 catalog:
-  "@effect/ui": https://pkg.pr.new/Effect-TS/ui/@effect/ui@9711d1c
-  "@effect/ui-kit": https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9711d1c
-  "@effect/ui-devtools": https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9711d1c
-  "@effect/ui-opentui": https://pkg.pr.new/Effect-TS/ui/@effect/ui-opentui@9711d1c
-  "@effect/ui-native": https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@9711d1c
+  "@effect/ui-devtools": ^4.2.0
+  "@effect/ui-opentui": ^4.2.0
+  "@effect/ui-native": ^4.2.0
   "@opentui/core": ^0.9.9
-  "@effect/platform-node": ^4.1.7
-  "@effect/vitest": ^4.1.7
-  effect: ^4.1.7
+  "@effect/platform-node": ^4.2.0
+  "@effect/vitest": ^4.2.0
+  effect: ^4.2.0
   vitest: ^5.1.2

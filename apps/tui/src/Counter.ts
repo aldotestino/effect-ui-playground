@@ -7,7 +7,7 @@ import {
   update,
 } from "@app/domain/Counter";
 import { OpenTuiResume } from "@app/ui-opentui-resume";
-import { Head } from "@effect/ui";
+import { Head } from "effect/ui";
 import { OpenTui, OpenTuiSubscription } from "@effect/ui-opentui";
 import { RGBA } from "@opentui/core";
 

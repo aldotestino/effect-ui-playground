@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "@app/domain": "workspace:*",
-    "@effect/ui": "catalog:",
-    "@effect/ui-kit": "catalog:",
     "effect": "catalog:"
   },
   "devDependencies": {

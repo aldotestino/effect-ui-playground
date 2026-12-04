@@ -7,7 +7,7 @@
  *
  * Nothing here imports a host, so it never touches the DOM or the terminal.
  */
-import { Component, UiSchema } from "@effect/ui";
+import { Component, UiSchema } from "effect/ui";
 import { Schema } from "effect";
 
 /** `initialCount` seeds the Model, such as a terminal app resumed at the count it had. */

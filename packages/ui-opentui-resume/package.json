@@ -13,7 +13,6 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@effect/ui": "catalog:",
     "@effect/ui-opentui": "catalog:",
     "@opentui/core": "catalog:",
     "effect": "catalog:"

@@ -1,7 +1,7 @@
 import { CounterMessage, CounterSpec, init, title, update } from "@app/domain/Counter";
-import { Head } from "@effect/ui";
-import { Button } from "@effect/ui-kit";
-import { Html } from "@effect/ui/html";
+import { Head } from "effect/ui";
+import { Button } from "effect/ui/kit";
+import { Html } from "effect/ui/html";
 
 const BUTTON_CLASS = "bg-black text-white hover:bg-gray-700 px-4 py-2 transition";
 
