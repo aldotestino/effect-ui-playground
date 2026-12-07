@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "react-native start --port 8090",
-    "macos": "react-native run-macos --port 8090",
+    "macos": "sh scripts/macos.sh",
     "pods": "cd macos && pod install",
     "bundle": "react-native bundle --platform macos --entry-file index.js --dev false --bundle-output dist/main.jsbundle --assets-dest dist",
     "typecheck": "tsrs --noEmit"

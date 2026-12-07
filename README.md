@@ -27,7 +27,7 @@ Native.component(CounterSpec).make({ init, update, view }); // apps/mobile, apps
 | `pnpm devtools`                   | Only the DevTools server, for the terminal and mobile apps                 |
 | `pnpm tui`                        | Terminal app (Node 26.4+ with `--experimental-ffi`; or `start:bun`)        |
 | `pnpm ios`                        | Builds the iOS dev client, installs it on a simulator and starts Metro     |
-| `pnpm macos`                      | Installs the pods, builds and opens the macOS app, and starts its Metro    |
+| `pnpm macos`                      | Installs the pods, starts the macOS app's Metro, then builds and opens it  |
 | `pnpm test`                       | Story tests for the shared logic                                           |
 | `pnpm typecheck` / `lint` / `fmt` | tsrs, oxlint with the Effect rules, oxfmt                                  |
 
@@ -39,7 +39,7 @@ Expo has no macOS target, so `apps/macos` is its own React Native app on [react-
 
 - The fork tracks React Native 0.83 while `apps/mobile` is on 0.88, so each app has its own React Native in its own `node_modules`.
 - `macos/Counter-macOS/AppDelegate.swift` gives the window a Liquid Glass backdrop with `EffectUIWindow` (macOS 26; a vibrancy view before), which shows through the Counter's transparent background.
-- Its Metro runs on port 8090, so it runs alongside the iOS app's on 8081. `pnpm macos` builds with that port; when building from Xcode (`macos/Counter.xcworkspace`, scheme `Counter-macOS`), set `RCT_METRO_PORT=8090` and run `pnpm --filter @app/macos start`.
+- Its Metro runs on port 8090, so it runs alongside the iOS app's on 8081. `react-native-macos`'s `run-macos` doesn't start Metro, and the app looks for it only at launch, so `pnpm macos` (`apps/macos/scripts/macos.sh`) starts Metro first, waits for it, then builds and opens the app; Metro stays in the foreground until Ctrl+C. When building from Xcode (`macos/Counter.xcworkspace`, scheme `Counter-macOS`), run `pnpm --filter @app/macos start` first and set `RCT_METRO_PORT=8090`.
 
 The workbench is at `/__workbench/` while `pnpm web` runs, with one page per case in `apps/web/src/*.cases.ts`.
 
