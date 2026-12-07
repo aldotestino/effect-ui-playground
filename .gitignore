@@ -24,6 +24,12 @@ dist-ssr
 *.sw?
 
 # Expo (generated native projects and caches)
-apps/native/ios
-apps/native/android
+apps/mobile/ios
+apps/mobile/android
 .expo
+
+# react-native-macos (CocoaPods and release bundles)
+apps/macos/macos/Pods
+apps/macos/macos/Podfile.lock
+apps/macos/macos/build
+apps/macos/dist
