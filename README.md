@@ -8,7 +8,7 @@ packages/ui-opentui-resume  Program resume (OSC 7577) for the OpenTUI app (see i
 apps/web          Html view (Vite, Tailwind, effect/ui/kit), DevTools overlay, workbench
 apps/tui          OpenTUI view for the terminal
 apps/mobile       React Native view (Expo, Fabric, no React)
-apps/macos        apps/mobile's sources on react-native-macos
+apps/macos        React Native view for macOS (react-native-macos, Fabric, no React)
 ```
 
 Each app finishes the shared definition with its own view:
@@ -16,7 +16,7 @@ Each app finishes the shared definition with its own view:
 ```ts
 Html.component(CounterSpec).make({ init, update, view }); // apps/web
 OpenTui.component(CounterSpec).make({ init, update, view }); // apps/tui
-Native.component(CounterSpec).make({ init, update, view }); // apps/mobile, and apps/macos
+Native.component(CounterSpec).make({ init, update, view }); // apps/mobile, apps/macos
 ```
 
 ## Commands
@@ -35,9 +35,9 @@ Every app sends its message log to the same DevTools server, so an agent connect
 
 ## macOS
 
-Expo has no macOS target, so `apps/macos` is a separate React Native app on [react-native-macos](https://github.com/microsoft/react-native-macos), adapted from effect-ui's `examples/ui/native-macos`. Its `index.js` imports `apps/mobile/src/main.ts`, so both apps run the same `Counter`; only the native shells differ:
+Expo has no macOS target, so `apps/macos` is its own React Native app on [react-native-macos](https://github.com/microsoft/react-native-macos), adapted from effect-ui's `examples/ui/native-macos`. It shares only `@app/domain` with `apps/mobile`; its view is its own.
 
-- The fork tracks React Native 0.83 while `apps/mobile` is on 0.88, so the app has its own `node_modules`. `metro.config.mjs` resolves the mobile sources' packages from it and swaps `react-native` for `react-native-macos`.
+- The fork tracks React Native 0.83 while `apps/mobile` is on 0.88, so each app has its own React Native in its own `node_modules`.
 - `macos/Counter-macOS/AppDelegate.swift` gives the window a Liquid Glass backdrop with `EffectUIWindow` (macOS 26; a vibrancy view before), which shows through the Counter's transparent background.
 - Its Metro runs on port 8090, so it runs alongside the iOS app's on 8081. `pnpm macos` builds with that port; when building from Xcode (`macos/Counter.xcworkspace`, scheme `Counter-macOS`), set `RCT_METRO_PORT=8090` and run `pnpm --filter @app/macos start`.
 

@@ -1,5 +1,5 @@
 // Metro compiles the workspace's TypeScript sources (@app/domain and
-// apps/mobile/src). React Native's preset runs Flow's type stripper, which
+// this app). React Native's preset runs Flow's type stripper, which
 // rejects TypeScript's `declare` class fields, so TypeScript's own runs first.
 // The kit's `export * as` also needs a separate transform.
 // Copied from effect-ui's examples/native-macos.

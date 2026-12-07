@@ -34,8 +34,7 @@ export const Counter = Native.component(CounterSpec).make({
         alignItems: "center",
         justifyContent: "center",
         gap: 24,
-        // No background: iOS draws the root view's (white in light mode), and
-        // macOS shows the window's glass backdrop through it.
+        backgroundColor: "white",
       })
       .children(
         h.text
