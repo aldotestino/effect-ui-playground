@@ -23,3 +23,10 @@ minimumReleaseAgeExclude:
   - "@effect/ui-opentui@4.2.1"
   - "@effect/vitest@4.2.1"
   - effect@4.2.1
+
+# apps/macos installs react-native-macos, an optional peer of @effect/ui-native,
+# so pnpm also links it into apps/mobile's copy, next to React Native 0.88.
+# Nothing there imports it: only apps/macos runs the fork, on 0.83.
+peerDependencyRules:
+  allowedVersions:
+    react-native-macos>react-native: "0.88"

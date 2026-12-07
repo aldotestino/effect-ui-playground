@@ -7,6 +7,7 @@
     "web": "pnpm --filter @app/web dev",
     "tui": "pnpm --filter @app/tui start",
     "ios": "pnpm --filter @app/mobile ios",
+    "macos": "pnpm --filter @app/macos pods && pnpm --filter @app/macos macos",
     "devtools": "pnpm --filter @app/web exec effect-ui-devtools",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
