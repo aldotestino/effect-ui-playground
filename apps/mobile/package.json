@@ -1,5 +1,5 @@
 {
-  "name": "@app/native",
+  "name": "@app/mobile",
   "version": "0.0.0",
   "private": true,
   "type": "module",

@@ -24,6 +24,6 @@ dist-ssr
 *.sw?
 
 # Expo (generated native projects and caches)
-apps/native/ios
-apps/native/android
+apps/mobile/ios
+apps/mobile/android
 .expo
