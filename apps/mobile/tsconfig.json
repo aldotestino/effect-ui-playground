@@ -2,8 +2,10 @@
   "$schema": "../../node_modules/@effect/tsgo/schema.json",
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // React Native has no DOM.
-    "lib": ["ES2023"]
+    // metro.config.ts runs in Node; the app's sources have their own
+    // tsconfig in src, without Node's types.
+    "lib": ["ES2023"],
+    "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["metro.config.ts"]
 }
