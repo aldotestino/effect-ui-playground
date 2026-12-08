@@ -80,19 +80,31 @@ With a custom `renderer.exitSignals`, SIGHUP and SIGPIPE count as the terminal g
 `TestOpenTuiResume.layer` replaces `ProgramResume` in `TestHost` tests: it writes nothing, records what components report, and gives `restore` the values a test starts it with.
 
 ```ts
-const root = yield * TestHost.mount(Counter, CounterResume.restore({}));
-yield * TestHost.settle;
-yield * TestOpenTuiResume.reported(CounterResume); // => Option.some({ initialCount: 3 })
-// with Layer.mergeAll(TestHost.layer(), TestOpenTuiEvents.layer,
-//   TestOpenTuiResume.layer(TestOpenTuiResume.resumed(CounterResume, { initialCount: 3 })))
+Effect.gen(function* () {
+  yield* TestHost.mount(Counter, CounterResume.restore({}));
+  yield* TestHost.settle;
+  yield* TestOpenTuiResume.reported(CounterResume); // => Option.some({ initialCount: 3 })
+}).pipe(
+  Effect.scoped,
+  Effect.provide(
+    Layer.mergeAll(
+      TestHost.layer(),
+      TestOpenTuiEvents.layer,
+      TestOpenTuiResume.layer(TestOpenTuiResume.resumed(CounterResume, { initialCount: 3 })),
+    ),
+  ),
+);
 ```
 
 `TestOpenTuiStatus.layer` replaces `ProgramStatus` the same way, and gives back the report a component makes now, by id:
 
 ```ts
-yield * TestOpenTuiStatus.reported(); // the root record
-// => Option.some({ state: "working", progress: 10, app: "effect-ui-counter", message: "Counting up to 10" })
-yield * TestOpenTuiStatus.reported("build/test"); // a child record
+Effect.gen(function* () {
+  yield* TestOpenTuiStatus.reported(); // the root record
+  // => Option.some({ state: "working", progress: 10, app: "effect-ui-counter", message: "Counting up to 10" })
+  yield* TestOpenTuiStatus.reported("build/test"); // a child record
+});
+// with TestOpenTuiStatus.layer in the test's Layer
 ```
 
 ## Details
