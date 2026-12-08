@@ -1,8 +1,8 @@
 {
-  "name": "@app/ui-opentui-resume",
+  "name": "@app/ui-opentui-protocols",
   "version": "0.0.0",
   "private": true,
-  "description": "Program resume (OSC 7577) for @effect/ui-opentui apps",
+  "description": "Program resume (OSC 7577) and program status (OSC 7501) for @effect/ui-opentui apps",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

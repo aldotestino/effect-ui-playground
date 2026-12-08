@@ -3,12 +3,12 @@
 Experiments with [Effect UI](https://github.com/Effect-TS/effect) (`effect/ui`) and its tools: one component's logic, three hosts.
 
 ```
-packages/domain   Counter's Schemas, init and update: no host, no DOM
-packages/ui-opentui-resume  Program resume (OSC 7577) for the OpenTUI app (see its README)
-apps/web          Html view (Vite, Tailwind, effect/ui/kit), DevTools overlay, workbench
-apps/tui          OpenTUI view for the terminal
-apps/mobile       React Native view (Expo, Fabric, no React)
-apps/macos        React Native view for macOS (react-native-macos, Fabric, no React)
+packages/domain                Counter's Schemas, init and update: no host, no DOM
+packages/ui-opentui-protocols  Program resume (OSC 7577) and status (OSC 7501) for the OpenTUI app (see its README)
+apps/web                       Html view (Vite, Tailwind, effect/ui/kit), DevTools overlay, workbench
+apps/tui                       OpenTUI view for the terminal
+apps/mobile                    React Native view (Expo, Fabric, no React)
+apps/macos                     React Native view for macOS (react-native-macos, Fabric, no React)
 ```
 
 Each app finishes the shared definition with its own view:

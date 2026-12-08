@@ -1,15 +1,20 @@
-import { CounterMessage } from "@app/domain/Counter";
-import { TestOpenTuiResume } from "@app/ui-opentui-resume/testing";
+import { CounterMessage, countUpSteps } from "@app/domain/Counter";
+import { TestOpenTuiResume, TestOpenTuiStatus } from "@app/ui-opentui-protocols/testing";
 import { TestHost } from "effect/ui/testing";
 import { TestOpenTuiEvents } from "@effect/ui-opentui/testing";
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, Layer, Option } from "effect";
 import { Counter, CounterResume } from "./Counter.ts";
 
-// The FFI-free host, the OpenTUI fakes, and a resume that starts with `resumed`.
+// The FFI-free host, the OpenTUI fakes, a resume that starts with `resumed`, and a status.
 const provideTest = (...resumed: ReadonlyArray<TestOpenTuiResume.Resumed>) =>
   Effect.provide(
-    Layer.mergeAll(TestHost.layer(), TestOpenTuiEvents.layer, TestOpenTuiResume.layer(...resumed)),
+    Layer.mergeAll(
+      TestHost.layer(),
+      TestOpenTuiEvents.layer,
+      TestOpenTuiResume.layer(...resumed),
+      TestOpenTuiStatus.layer,
+    ),
   );
 
 describe("Counter", () => {
@@ -37,5 +42,41 @@ describe("Counter", () => {
         provideTest(TestOpenTuiResume.resumed(CounterResume, Option.getOrThrow(reported))),
       );
     }),
+  );
+
+  it.effect("reports working while it counts up, then done", () =>
+    Effect.gen(function* () {
+      const root = yield* TestHost.mount(Counter, {});
+      yield* TestHost.settle;
+      assert.deepStrictEqual(
+        yield* TestOpenTuiStatus.reported(),
+        Option.some({ state: "idle", app: "effect-ui-counter", message: "Count is 0" }),
+      );
+
+      // The ticks are the domain's; sending them by hand keeps the test off the clock.
+      root.send(CounterMessage.ClickedCountUp());
+      root.send(CounterMessage.Ticked());
+      yield* TestHost.settle;
+      assert.deepStrictEqual(
+        yield* TestOpenTuiStatus.reported(),
+        Option.some({
+          state: "working",
+          progress: 10,
+          app: "effect-ui-counter",
+          message: `Counting up to ${countUpSteps}`,
+        }),
+      );
+
+      for (let tick = 1; tick < countUpSteps; tick++) root.send(CounterMessage.Ticked());
+      yield* TestHost.settle;
+      assert.deepStrictEqual(
+        yield* TestOpenTuiStatus.reported(),
+        Option.some({
+          state: "done",
+          app: "effect-ui-counter",
+          message: `Counted up to ${countUpSteps}`,
+        }),
+      );
+    }).pipe(Effect.scoped, provideTest()),
   );
 });

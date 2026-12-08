@@ -31,7 +31,7 @@ export interface TestOpenTuiResume {
  * @category services
  */
 export const TestOpenTuiResume: Context.Service<TestOpenTuiResume, TestOpenTuiResume> =
-  Context.Service<TestOpenTuiResume>("@app/ui-opentui-resume/testing/TestOpenTuiResume");
+  Context.Service<TestOpenTuiResume>("@app/ui-opentui-protocols/testing/TestOpenTuiResume");
 
 /**
  * A value a test run starts resumed with. Made with {@link resumed}.

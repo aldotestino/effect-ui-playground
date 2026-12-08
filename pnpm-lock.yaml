@@ -133,9 +133,9 @@ importers:
       '@app/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@app/ui-opentui-resume':
+      '@app/ui-opentui-protocols':
         specifier: workspace:*
-        version: link:../../packages/ui-opentui-resume
+        version: link:../../packages/ui-opentui-protocols
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1)(redis@6.4.0)
@@ -203,7 +203,7 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11))
 
-  packages/ui-opentui-resume:
+  packages/ui-opentui-protocols:
     dependencies:
       '@effect/ui-opentui':
         specifier: 'catalog:'

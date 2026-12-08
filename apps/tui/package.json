@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@app/domain": "workspace:*",
-    "@app/ui-opentui-resume": "workspace:*",
+    "@app/ui-opentui-protocols": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/ui-devtools": "catalog:",
     "@effect/ui-opentui": "catalog:",
