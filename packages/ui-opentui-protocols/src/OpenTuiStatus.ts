@@ -171,17 +171,29 @@ export const layer = (options: Options): Layer.Layer<ProgramStatus> =>
       const flush: Effect.Effect<void> = Effect.suspend(() => {
         const before = current;
         const next = new Map(shown);
+        // The clears the output took. A plan sends its clears first, so by the time a
+        // report is dropped, these are all the clears that went out before it.
+        const cleared: Array<string> = [];
         let dropped = false;
         for (const report of Osc7501.plan(before, shown)) {
-          if (write(report)) continue;
-          dropped = true;
           const id = report.id ?? "";
+          if (write(report)) {
+            if (report.state === "clear") cleared.push(id);
+            continue;
+          }
+          dropped = true;
           if (report.state === "clear") {
             for (const [other, record] of before) {
               if (Osc7501.isWithin(other, id) && !shown.has(other)) next.set(other, record);
             }
-          } else {
+            continue;
+          }
+          // The terminal still holds what the report was replacing, unless a clear removed it.
+          const previous = before.get(id);
+          if (previous === undefined || cleared.some((parent) => Osc7501.isWithin(id, parent))) {
             next.delete(id);
+          } else {
+            next.set(id, previous);
           }
         }
         current = next;

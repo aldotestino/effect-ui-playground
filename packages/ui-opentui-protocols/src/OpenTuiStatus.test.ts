@@ -172,6 +172,59 @@ describe("OpenTuiStatus", () => {
       }),
     );
 
+    it.effect("clears the record a dropped change was replacing, when the program ends", () =>
+      Effect.gen(function* () {
+        const { service, subscribe, end, seen } = yield* setup({
+          drops: (report) => report.startsWith("working progress=50"),
+        });
+        const at40 = yield* subscribe(Build.report({ state: "working", progress: 40 }));
+        yield* end(at40);
+        yield* subscribe(Build.report({ state: "working", progress: 50 }));
+        yield* service.end;
+        assert.deepStrictEqual(seen(), ["working progress=40 app=build", "clear"]);
+      }),
+    );
+
+    it.effect("clears the record a dropped change was replacing, when its report ends", () =>
+      Effect.gen(function* () {
+        let dropping = true;
+        const { subscribe, end, settle, seen } = yield* setup({
+          drops: (report) => dropping && report.startsWith("working id=t progress=2"),
+        });
+        const first = yield* subscribe(Build.report({ state: "working", id: "t", progress: 1 }));
+        yield* end(first);
+        const second = yield* subscribe(Build.report({ state: "working", id: "t", progress: 2 }));
+        yield* end(second);
+        yield* TestClock.adjust("150 millis");
+        dropping = false;
+        yield* settle;
+        assert.deepStrictEqual(seen(), ["working id=t progress=1 app=build", "clear id=t"]);
+      }),
+    );
+
+    it.effect("sends a record again when its re-report after a clear was dropped", () =>
+      Effect.gen(function* () {
+        let dropping = true;
+        const { subscribe, end, settle, seen } = yield* setup({
+          drops: (report): boolean =>
+            dropping && seen().includes("clear") && report.startsWith("blocked"),
+        });
+        const root = yield* subscribe(Build.report({ state: "working" }));
+        yield* subscribe(OpenTuiStatus.report({ state: "blocked", id: "deploy" }));
+        yield* end(root);
+        yield* TestClock.adjust("150 millis");
+        assert.deepStrictEqual(seen(), ["working app=build", "blocked id=deploy", "clear"]);
+        dropping = false;
+        yield* settle;
+        assert.deepStrictEqual(seen(), [
+          "working app=build",
+          "blocked id=deploy",
+          "clear",
+          "blocked id=deploy",
+        ]);
+      }),
+    );
+
     it.effect("reports nothing for an id outside the grammar", () =>
       Effect.gen(function* () {
         const { subscribe, seen } = yield* setup();
