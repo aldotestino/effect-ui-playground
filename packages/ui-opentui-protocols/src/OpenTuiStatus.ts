@@ -37,14 +37,14 @@
 import { Subscription } from "effect/ui";
 import type { ProgramStatus as OpenTuiProgramStatus, ProgramStatusKind } from "@opentui/core";
 import { Context, Duration, Effect, type Fiber, Layer, Result, type Scope, Stream } from "effect";
-import * as StatusRecords from "./internal/statusRecords.ts";
+import * as Osc7501 from "./internal/osc7501.ts";
 
 /**
  * What a program is doing.
  *
  * @category models
  */
-export type State = StatusRecords.State;
+export type State = Osc7501.State;
 
 /**
  * What a `blocked` program waits for: approval (`permission`), a typed
@@ -63,7 +63,7 @@ export type Kind = ProgramStatusKind;
  *
  * @category models
  */
-export type Report = StatusRecords.Report;
+export type Report = Osc7501.Report;
 
 // --- The service ----------------------------------------------------------------
 
@@ -80,7 +80,7 @@ export class ProgramStatus extends Context.Service<
      * Reports `record` until the Scope closes. Of several holds on one id,
      * the newest is reported. When none is left, the record is cleared.
      */
-    readonly hold: (record: StatusRecords.Record) => Effect.Effect<void, never, Scope.Scope>;
+    readonly hold: (record: Osc7501.Record) => Effect.Effect<void, never, Scope.Scope>;
     /** Reports every record again, for a program that got its terminal back. */
     readonly refresh: Effect.Effect<void>;
     /**
@@ -118,10 +118,10 @@ export const layer = (options: Options): Layer.Layer<ProgramStatus> =>
       const grace = options.grace ?? Duration.millis(100);
 
       // Each open hold, oldest first, so a later one of the same id wins.
-      const holds = new Map<number, StatusRecords.Record>();
+      const holds = new Map<number, Osc7501.Record>();
       let ids = 0;
       // The records the terminal holds, as far as this program knows.
-      let current: ReadonlyMap<string, StatusRecords.Record> = new Map();
+      let current: ReadonlyMap<string, Osc7501.Record> = new Map();
       // "ended" after `end`, "kept" after `keep`: from then on, holds change nothing.
       let status: "live" | "ended" | "kept" = "live";
       let pending: Fiber.Fiber<void> | undefined;
@@ -133,12 +133,12 @@ export const layer = (options: Options): Layer.Layer<ProgramStatus> =>
           // A status is a hint: losing one never fails the app.
         }
       };
-      const syncTo = (target: ReadonlyMap<string, StatusRecords.Record>): void => {
-        for (const report of StatusRecords.plan(current, target)) write(report);
+      const syncTo = (target: ReadonlyMap<string, Osc7501.Record>): void => {
+        for (const report of Osc7501.plan(current, target)) write(report);
         current = target;
       };
-      const held = (): Map<string, StatusRecords.Record> => {
-        const target = new Map<string, StatusRecords.Record>();
+      const held = (): Map<string, Osc7501.Record> => {
+        const target = new Map<string, Osc7501.Record>();
         for (const record of holds.values()) target.set(record.id, record);
         return target;
       };
@@ -214,7 +214,7 @@ export const layer = (options: Options): Layer.Layer<ProgramStatus> =>
  */
 export const report = (report: Report): Subscription.Subscription<never, ProgramStatus> => {
   const name = `OpenTuiStatus/${report.id ?? ""}`;
-  const normalized = StatusRecords.normalize(report);
+  const normalized = Osc7501.normalize(report);
   if (Result.isFailure(normalized)) {
     const reason = normalized.failure.reason;
     return Subscription.make(name, `invalid: ${reason}`, () =>
@@ -252,7 +252,7 @@ type WithoutApp<R> = R extends unknown ? Omit<R, "app"> : never;
  * @category constructors
  */
 export const make = (app: string): Reporter => {
-  if (!StatusRecords.isApp(app)) {
+  if (!Osc7501.isApp(app)) {
     throw new Error(`OpenTuiStatus.make: ${JSON.stringify(app)} isn't 1 to 32 of [A-Za-z0-9_.+-]`);
   }
   return { app, report: (fields) => report({ ...fields, app } as Report) };

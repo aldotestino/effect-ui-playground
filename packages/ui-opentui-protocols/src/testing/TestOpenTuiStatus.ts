@@ -8,7 +8,7 @@
  * @stability experimental
  */
 import { Context, Effect, Layer, Option } from "effect";
-import type * as StatusRecords from "../internal/statusRecords.ts";
+import type * as Osc7501 from "../internal/osc7501.ts";
 import * as OpenTuiStatus from "../OpenTuiStatus.ts";
 
 /**
@@ -39,10 +39,7 @@ export const layer: Layer.Layer<OpenTuiStatus.ProgramStatus | TestOpenTuiStatus>
     Effect.sync(() => {
       // Each hold owns its id's record until a newer hold takes it, so a Subscription
       // whose replacement starts before it closes doesn't take the new record with it.
-      const holding = new Map<
-        string,
-        { readonly hold: number; readonly record: StatusRecords.Record }
-      >();
+      const holding = new Map<string, { readonly hold: number; readonly record: Osc7501.Record }>();
       let holds = 0;
       const service: Context.Service.Shape<typeof OpenTuiStatus.ProgramStatus> = {
         hold: (record) =>

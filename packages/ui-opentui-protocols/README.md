@@ -39,7 +39,7 @@ src/
 ├── OpenTuiResume.ts              # make → report / restore, the ProgramResume service and its layer
 ├── OpenTuiStatus.ts              # report, make → report, the ProgramStatus service and its layer
 ├── testing/                      # TestOpenTuiResume and TestOpenTuiStatus, for TestHost, Story and Scene tests
-└── internal/                     # resume's protocol, status records, what is read from the process, and how a run's end is handled; not exported
+└── internal/                     # the protocols (osc7577, osc7501), what is read from the process, and how a run's end is handled; not exported
 ```
 
 ## Resume

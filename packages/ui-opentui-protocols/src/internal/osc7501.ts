@@ -1,5 +1,7 @@
 /**
- * Program status records (OSC 7501), as a program keeps track of them.
+ * The Program Status Protocol (OSC 7501), program side: makes the reports a
+ * program sends to tell its terminal what it is doing, and keeps track of the
+ * records they leave.
  *
  * https://www.superlogical.com/rex/docs/build/program-status
  *
