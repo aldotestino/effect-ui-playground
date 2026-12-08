@@ -320,7 +320,7 @@ layer(NodeServices.layer)("OpenTuiResume", (it) => {
     );
   });
 
-  // `Shutdown.run` is what `run` wraps `OpenTuiHost.run` in. Here the app is a fake that
+  // `Shutdown.run` is what `OpenTuiProtocols.run` wraps `OpenTuiHost.run` in. Here the app is a fake that
   // reports, then ends as the renderer would: `destroy` calls `onDestroy`, then the
   // Subscriptions close.
   describe("how a run ends", () => {
@@ -343,7 +343,7 @@ layer(NodeServices.layer)("OpenTuiResume", (it) => {
       const { service, subscribe, seen, settledFiles } = yield* setup();
       const before = new Map(signals.map((signal) => [signal, process.listeners(signal)]));
       const signal = (name: NodeJS.Signals) => deliver(name, before.get(name) ?? []);
-      const exit = yield* Shutdown.run(service, options.exitSignals, (onDestroy) =>
+      const exit = yield* Shutdown.run(Shutdown.resume(service), options.exitSignals, (onDestroy) =>
         Effect.gen(function* () {
           const reporting = yield* subscribe(CounterResume.report({ count: 5 }));
           options.during?.(signal);

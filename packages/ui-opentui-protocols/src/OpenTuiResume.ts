@@ -10,7 +10,7 @@
  *
  *   subscriptions: ({ model }) => [CounterResume.report({ initialCount: model.count })]
  *
- *   OpenTuiResume.run(Counter, CounterResume.restore({})).pipe(
+ *   OpenTuiProtocols.run(Counter, CounterResume.restore({})).pipe(
  *     Effect.provide(NodeServices.layer),
  *     NodeRuntime.runMain,
  *   )
@@ -39,11 +39,6 @@
  * @stability experimental
  */
 import { Subscription } from "effect/ui";
-import type * as Component from "effect/ui/Component";
-import type * as View from "effect/ui/View";
-import type { OpenTui } from "@effect/ui-opentui";
-import { OpenTuiHost } from "@effect/ui-opentui";
-import { NativeSession } from "@opentui/core";
 import {
   Clock,
   Context,
@@ -65,13 +60,12 @@ import { SecureRandom } from "effect/crypto";
 import { UserDirectories } from "effect/persistence";
 import * as Osc7577 from "./internal/osc7577.ts";
 import * as Process from "./internal/process.ts";
-import * as Shutdown from "./internal/shutdown.ts";
 
 // --- The service ----------------------------------------------------------------
 
 /**
  * This process's resume record and the state it resumes with. Provided by
- * {@link run}, or by {@link layer} for a host of your own.
+ * `OpenTuiProtocols.run`, or by {@link layer} for a host of your own.
  *
  * @category services
  */
@@ -103,7 +97,7 @@ export class ProgramResume extends Context.Service<
      */
     readonly keep: Effect.Effect<void>;
   }
->()("@app/ui-opentui-resume/OpenTuiResume/ProgramResume") {}
+>()("@app/ui-opentui-protocols/OpenTuiResume/ProgramResume") {}
 
 /**
  * Options for {@link layer}.
@@ -434,91 +428,3 @@ export const make = <A, I>(name: string, schema: Schema.Codec<A, I>): Resumable<
       ),
   };
 };
-
-// --- Running an app -----------------------------------------------------------------
-
-/**
- * Options for {@link run}: those of `OpenTuiHost.run`, and how this program is started.
- *
- * @category models
- */
-export interface RunOptions<V extends View.Elements, RF, Events> extends OpenTuiHost.MountOptions<
-  V,
-  RF,
-  Events
-> {
-  /** The program's own command, such as `["counter"]` for an executable on PATH. */
-  readonly self?: ReadonlyArray<string> | undefined;
-}
-
-/**
- * Runs an OpenTUI application as `OpenTuiHost.run` does, with `ProgramResume`
- * provided. It needs a `FileSystem` and a `Path`, such as `NodeServices.layer`,
- * for the state files.
- *
- * Reports go through the renderer's own output queue, between frames, so a
- * report never lands in the middle of one. After a stop and continue
- * (SIGCONT) the app reports again, since another program may have replaced
- * the record meanwhile.
- *
- * @category constructors
- */
-export const run = <
-  Name extends string,
-  Props,
-  Model,
-  Msg,
-  Events,
-  R,
-  V extends View.Elements,
-  RF = never,
-  RP = never,
->(
-  component: Component.Members<Name, Props, Model, Msg, Events, R, V, any> &
-    OpenTuiHost.OpenTuiRoot<V>,
-  props: Component.PropsInput<Props, never, RP>,
-  options?: RunOptions<V, RF, Events>,
-): Effect.Effect<
-  void,
-  never,
-  Exclude<R | RF | RP, OpenTui.Host | ProgramResume> | FileSystem.FileSystem | Path.Path
-> =>
-  Effect.suspend((): Effect.Effect<void, never, any> => {
-    const { self, ...mountOptions } = options ?? {};
-    const config = mountOptions.renderer ?? {};
-    // A session OpenTUI can't take is left to OpenTUI, and nothing is reported.
-    const token = config.bufferedOutput === "memory" ? undefined : Process.takeToken();
-    // The renderer takes this session over, and the reports share its output.
-    const session =
-      token === undefined ? undefined : new NativeSession(config.stdout ?? process.stdout);
-    const encoder = new TextEncoder();
-    const write = (sequence: string): void => {
-      if (session?.open === true) session.write(encoder.encode(sequence));
-    };
-    return Effect.gen(function* () {
-      const resume = yield* ProgramResume;
-      yield* Shutdown.run(resume, config.exitSignals, (clear) =>
-        OpenTuiHost.run(component, props, {
-          ...mountOptions,
-          renderer: {
-            ...config,
-            ...(session === undefined ? {} : { nativeSession: session }),
-            // Runs inside `destroy()`, before the session closes, so the clear still goes out.
-            onDestroy: () => {
-              config.onDestroy?.();
-              clear();
-            },
-          },
-        }),
-      );
-    }).pipe(
-      Effect.scoped,
-      Effect.provide(layer({ token, write, self }).pipe(Layer.provide(UserDirectories.layer))),
-      Effect.ensuring(
-        Effect.sync(() => {
-          // The renderer disposes a session it took. This covers one it never took.
-          if (session !== undefined && !session.disposed) session.dispose();
-        }),
-      ),
-    );
-  }) as any;
