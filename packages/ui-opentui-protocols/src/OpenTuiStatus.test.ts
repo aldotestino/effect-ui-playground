@@ -11,10 +11,22 @@ const read = (report: ProgramStatus): string =>
     .map(([key, value]) => (key === "state" ? String(value) : `${key}=${value}`))
     .join(" ");
 
-const setup = Effect.fn("setup")(function* () {
+const setup = Effect.fn("setup")(function* (
+  options: {
+    // Whether the output drops this report, as OpenTUI does under backpressure.
+    readonly drops?: (report: string) => boolean;
+  } = {},
+) {
+  // Only what the output took.
   const written: Array<ProgramStatus> = [];
   const context = yield* Layer.build(
-    OpenTuiStatus.layer({ write: (report) => written.push(report) }),
+    OpenTuiStatus.layer({
+      write: (report) => {
+        if (options.drops?.(read(report)) === true) return false;
+        written.push(report);
+        return true;
+      },
+    }),
   );
   const service = Context.get(context, OpenTuiStatus.ProgramStatus);
   // Runs a Subscription as the runtime would, until its Scope closes.
@@ -109,6 +121,54 @@ describe("OpenTuiStatus", () => {
         yield* subscribe(Build.report({ state: "idle" }));
         yield* service.refresh;
         assert.deepStrictEqual(seen(), ["idle app=build", "idle app=build"]);
+      }),
+    );
+
+    it.effect("clears a record on time while another keeps changing", () =>
+      Effect.gen(function* () {
+        const { subscribe, end, seen } = yield* setup();
+        const test = yield* subscribe(Build.report({ state: "working", id: "test" }));
+        let root = yield* subscribe(Build.report({ state: "working", progress: 0 }));
+        yield* end(test);
+        // The root changes every 50 ms, each change ending a hold, for longer than the grace.
+        for (let progress = 10; progress <= 40; progress += 10) {
+          yield* TestClock.adjust("50 millis");
+          yield* end(root);
+          root = yield* subscribe(Build.report({ state: "working", progress }));
+        }
+        assert.include(seen(), "clear id=test");
+      }),
+    );
+
+    it.effect("sends a report the output dropped again, after a grace", () =>
+      Effect.gen(function* () {
+        let dropping = true;
+        const { subscribe, end, settle, seen } = yield* setup({
+          drops: (report) => dropping && report.startsWith("done"),
+        });
+        const working = yield* subscribe(Build.report({ state: "working" }));
+        yield* end(working);
+        yield* subscribe(Build.report({ state: "done" }));
+        assert.deepStrictEqual(seen(), ["working app=build"]);
+        dropping = false;
+        yield* settle;
+        assert.deepStrictEqual(seen(), ["working app=build", "done app=build"]);
+      }),
+    );
+
+    it.effect("sends a clear the output dropped again, after a grace", () =>
+      Effect.gen(function* () {
+        let dropping = true;
+        const { subscribe, end, settle, seen } = yield* setup({
+          drops: (report) => dropping && report.startsWith("clear"),
+        });
+        const test = yield* subscribe(Build.report({ state: "working", id: "test" }));
+        yield* end(test);
+        yield* TestClock.adjust("150 millis");
+        assert.deepStrictEqual(seen(), ["working id=test app=build"]);
+        dropping = false;
+        yield* settle;
+        assert.deepStrictEqual(seen(), ["working id=test app=build", "clear id=test"]);
       }),
     );
 

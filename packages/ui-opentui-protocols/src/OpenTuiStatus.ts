@@ -99,9 +99,16 @@ export class ProgramStatus extends Context.Service<
  * @category models
  */
 export interface Options {
-  /** Sends a report to the terminal, in order with the rest of its output, such as `NativeSession.setProgramStatus`. */
-  readonly write: (report: OpenTuiProgramStatus) => void;
-  /** How long a record outlives its last hold, waiting for a replacement, before it is cleared. */
+  /**
+   * Sends a report to the terminal, in order with the rest of its output,
+   * such as `NativeSession.setProgramStatus`. Returns whether the output took
+   * it: a report it dropped, under backpressure say, is sent again later.
+   */
+  readonly write: (report: OpenTuiProgramStatus) => boolean;
+  /**
+   * How long a record outlives its last hold, waiting for a replacement,
+   * before it is cleared. Also how long a dropped report waits to be sent again.
+   */
   readonly grace?: Duration.Input | undefined;
 }
 
@@ -117,83 +124,138 @@ export const layer = (options: Options): Layer.Layer<ProgramStatus> =>
       const scope = yield* Effect.scope;
       const grace = options.grace ?? Duration.millis(100);
 
-      // Each open hold, oldest first, so a later one of the same id wins.
+      // Each open hold, oldest first, so the newest of an id is the last one found.
       const holds = new Map<number, Osc7501.Record>();
       let ids = 0;
-      // The records the terminal holds, as far as this program knows.
+      // The records the terminal should hold, by id: what a component reports, until a grace
+      // after the last report of an id ends.
+      const shown = new Map<string, Osc7501.Record>();
+      // The records the terminal holds, as far as this program knows: a report the output
+      // dropped isn't here, and a clear it dropped leaves what it would have removed.
       let current: ReadonlyMap<string, Osc7501.Record> = new Map();
       // "ended" after `end`, "kept" after `keep`: from then on, holds change nothing.
       let status: "live" | "ended" | "kept" = "live";
-      let pending: Fiber.Fiber<void> | undefined;
+      // One grace per id, so a record that keeps changing never delays another's clear.
+      const pending = new Map<string, Fiber.Fiber<void>>();
+      let retry: Fiber.Fiber<void> | undefined;
 
-      const write = (report: OpenTuiProgramStatus): void => {
+      const write = (report: OpenTuiProgramStatus): boolean => {
         try {
-          options.write(report);
+          return options.write(report);
         } catch {
-          // A status is a hint: losing one never fails the app.
+          // A report OpenTUI refuses would be refused again. A status is a hint:
+          // losing one never fails the app.
+          return true;
         }
       };
-      const syncTo = (target: ReadonlyMap<string, Osc7501.Record>): void => {
-        for (const report of Osc7501.plan(current, target)) write(report);
-        current = target;
+      const newest = (id: string): Osc7501.Record | undefined => {
+        let found: Osc7501.Record | undefined;
+        for (const record of holds.values()) if (record.id === id) found = record;
+        return found;
       };
-      const held = (): Map<string, Osc7501.Record> => {
-        const target = new Map<string, Osc7501.Record>();
-        for (const record of holds.values()) target.set(record.id, record);
-        return target;
+      const cancelPending = (id: string): void => {
+        pending.get(id)?.interruptUnsafe();
+        pending.delete(id);
       };
-      const cancelPending = (): void => {
-        pending?.interruptUnsafe();
-        pending = undefined;
+      const cancelAll = (): void => {
+        for (const fiber of pending.values()) fiber.interruptUnsafe();
+        pending.clear();
+        retry?.interruptUnsafe();
+        retry = undefined;
       };
+      const afterGrace = (effect: Effect.Effect<void>): Effect.Effect<Fiber.Fiber<void>> =>
+        Effect.sleep(grace).pipe(Effect.andThen(effect), Effect.forkIn(scope));
+
+      // Sends what takes the terminal from `current` to `shown`, and tries again after a
+      // grace when the output dropped some of it.
+      const flush: Effect.Effect<void> = Effect.suspend(() => {
+        const before = current;
+        const next = new Map(shown);
+        let dropped = false;
+        for (const report of Osc7501.plan(before, shown)) {
+          if (write(report)) continue;
+          dropped = true;
+          const id = report.id ?? "";
+          if (report.state === "clear") {
+            for (const [other, record] of before) {
+              if (Osc7501.isWithin(other, id) && !shown.has(other)) next.set(other, record);
+            }
+          } else {
+            next.delete(id);
+          }
+        }
+        current = next;
+        if (!dropped || retry !== undefined || status !== "live") return Effect.void;
+        return Effect.map(
+          afterGrace(
+            Effect.suspend(() => {
+              retry = undefined;
+              return status === "live" ? flush : Effect.void;
+            }),
+          ),
+          (fiber) => {
+            retry = fiber;
+          },
+        );
+      });
 
       const service: Context.Service.Shape<typeof ProgramStatus> = {
         hold: (record) =>
           Effect.acquireRelease(
-            Effect.sync(() => {
-              const id = ++ids;
-              holds.set(id, record);
-              // Reports and replaces now, but clears only after the grace, so a record whose
-              // replacement is about to start isn't cleared first. Its children would go with it.
-              if (status === "live") syncTo(new Map([...current, ...held()]));
-              return id;
+            Effect.suspend(() => {
+              const hold = ++ids;
+              holds.set(hold, record);
+              if (status !== "live") return Effect.succeed(hold);
+              // Reports and replaces now. Its id's grace, if one runs, has nothing left to do.
+              cancelPending(record.id);
+              shown.set(record.id, record);
+              return Effect.as(flush, hold);
             }),
-            (id) =>
+            (hold) =>
               Effect.gen(function* () {
-                holds.delete(id);
+                holds.delete(hold);
                 if (status !== "live") return;
-                cancelPending();
-                pending = yield* Effect.sleep(grace).pipe(
-                  Effect.andThen(
-                    Effect.sync(() => {
-                      pending = undefined;
-                      if (status === "live") syncTo(held());
+                const id = record.id;
+                // An older hold of the id that ends changes nothing the terminal shows.
+                if (shown.get(id) === newest(id)) return;
+                // The newest ended: after a grace, the id falls back to an older hold, or is
+                // cleared. Waiting lets a replacement that's about to start report instead, so
+                // the record, and everything beneath it, isn't cleared first.
+                cancelPending(id);
+                pending.set(
+                  id,
+                  yield* afterGrace(
+                    Effect.suspend(() => {
+                      pending.delete(id);
+                      if (status !== "live") return Effect.void;
+                      const fallback = newest(id);
+                      if (fallback === undefined) shown.delete(id);
+                      else shown.set(id, fallback);
+                      return flush;
                     }),
                   ),
-                  Effect.forkIn(scope),
                 );
               }),
           ).pipe(Effect.asVoid),
-        refresh: Effect.sync(() => {
-          if (status !== "live") return;
+        refresh: Effect.suspend(() => {
+          if (status !== "live") return Effect.void;
           // Another program may have replaced or cleared any of them meanwhile.
-          for (const record of current.values()) write(record.report);
+          current = new Map();
+          return flush;
         }),
-        end: Effect.sync(() => {
-          if (status !== "live") return;
-          cancelPending();
+        end: Effect.suspend(() => {
+          if (status !== "live") return Effect.void;
+          cancelAll();
           status = "ended";
-          syncTo(
-            new Map(
-              [...current].filter(
-                ([, record]) => record.state === "done" || record.state === "error",
-              ),
-            ),
-          );
+          shown.clear();
+          for (const [id, record] of current) {
+            if (record.state === "done" || record.state === "error") shown.set(id, record);
+          }
+          return flush;
         }),
         keep: Effect.sync(() => {
           if (status !== "live") return;
-          cancelPending();
+          cancelAll();
           status = "kept";
         }),
       };

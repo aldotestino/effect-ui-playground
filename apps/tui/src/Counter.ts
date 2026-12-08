@@ -85,9 +85,9 @@ export const Counter = OpenTui.component(CounterSpec).make({
         h.text
           .style({ fg: MUTED })
           .children(
-            model.task._tag === "Idle"
-              ? "Click a button, or Up/Down/R/C. Ctrl+C quits."
-              : `${describeTask(model)}. -, + or Reset stops.`,
+            model.task._tag === "CountingUp"
+              ? `${describeTask(model)}. -, + or Reset stops.`
+              : "Click a button, or Up/Down/R/C. Ctrl+C quits.",
           ),
       ),
 });

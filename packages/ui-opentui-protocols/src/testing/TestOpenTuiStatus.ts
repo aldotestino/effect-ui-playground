@@ -37,21 +37,21 @@ export const TestOpenTuiStatus: Context.Service<TestOpenTuiStatus, TestOpenTuiSt
 export const layer: Layer.Layer<OpenTuiStatus.ProgramStatus | TestOpenTuiStatus> =
   Layer.effectContext(
     Effect.sync(() => {
-      // Each hold owns its id's record until a newer hold takes it, so a Subscription
-      // whose replacement starts before it closes doesn't take the new record with it.
-      const holding = new Map<string, { readonly hold: number; readonly record: Osc7501.Record }>();
-      let holds = 0;
+      // Each open hold, oldest first. As in `OpenTuiStatus.layer`, the newest hold of an id
+      // is reported, and when it ends an older one still open is reported again.
+      const holds = new Map<number, Osc7501.Record>();
+      let ids = 0;
       const service: Context.Service.Shape<typeof OpenTuiStatus.ProgramStatus> = {
         hold: (record) =>
           Effect.acquireRelease(
             Effect.sync(() => {
-              const hold = ++holds;
-              holding.set(record.id, { hold, record });
+              const hold = ++ids;
+              holds.set(hold, record);
               return hold;
             }),
             (hold) =>
               Effect.sync(() => {
-                if (holding.get(record.id)?.hold === hold) holding.delete(record.id);
+                holds.delete(hold);
               }),
           ).pipe(Effect.asVoid),
         refresh: Effect.void,
@@ -59,8 +59,11 @@ export const layer: Layer.Layer<OpenTuiStatus.ProgramStatus | TestOpenTuiStatus>
         keep: Effect.void,
       };
       const test: TestOpenTuiStatus = {
-        reported: (id = "") =>
-          Option.map(Option.fromUndefinedOr(holding.get(id)), ({ record }) => record.report),
+        reported: (id = "") => {
+          let found: Osc7501.Record | undefined;
+          for (const record of holds.values()) if (record.id === id) found = record;
+          return Option.map(Option.fromUndefinedOr(found), (record) => record.report);
+        },
       };
       return Context.make(OpenTuiStatus.ProgramStatus, service).pipe(
         Context.add(TestOpenTuiStatus, test),

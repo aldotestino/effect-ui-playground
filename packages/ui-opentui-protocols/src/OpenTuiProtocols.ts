@@ -90,9 +90,10 @@ export const run = <
     const write = (sequence: string): void => {
       if (session?.open === true) session.write(encoder.encode(sequence));
     };
-    const setProgramStatus = (report: ProgramStatus): void => {
-      if (session?.open === true) session.setProgramStatus(report);
-    };
+    // False when OpenTUI dropped the report (output backpressure, a closing session),
+    // so status sends it again. With no session there's nothing to send it to.
+    const setProgramStatus = (report: ProgramStatus): boolean =>
+      session === undefined || (session.open && session.setProgramStatus(report));
     return Effect.gen(function* () {
       const resume = yield* OpenTuiResume.ProgramResume;
       const status = yield* OpenTuiStatus.ProgramStatus;
